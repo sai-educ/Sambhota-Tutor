@@ -47,14 +47,15 @@
                     API Key
                 </h3>
                 <p class="settings-description">
-                    Your Gemini API key for the AI Tutor feature. This key is stored only in your browser.
+                    Your Gemini API key for the AI Tutor. It is saved only in this browser and is sent only
+                    to Google when you ask a question. Our server never sees it.
                 </p>
 
                 <div class="settings-item">
                     <label for="api-key">Gemini API Key</label>
                     <div class="input-with-button">
-                        <input type="password" id="api-key" placeholder="Enter your API key">
-                        <button onclick="toggleKeyVisibility()" class="toggle-visibility" title="Show/hide key">
+                        <input type="password" id="api-key" placeholder="Enter your API key" autocomplete="off">
+                        <button type="button" id="toggle-key-btn" class="toggle-visibility" title="Show/hide key" aria-label="Show or hide key">
                             <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                 <circle cx="12" cy="12" r="3"></circle>
@@ -62,15 +63,15 @@
                         </button>
                     </div>
                     <div class="settings-actions">
-                        <button onclick="saveApiKey()" class="btn btn-primary btn-small">Save Key</button>
-                        <button onclick="removeApiKey()" class="btn btn-secondary btn-small">Remove Key</button>
+                        <button type="button" id="save-key-btn" class="btn btn-primary btn-small">Save Key</button>
+                        <button type="button" id="remove-key-btn" class="btn btn-secondary btn-small">Remove Key</button>
                     </div>
                     <p class="settings-help">
                         <a href="instructions.html">Need help getting an API key?</a>
                     </p>
                 </div>
 
-                <div id="api-feedback" class="settings-feedback"></div>
+                <div id="api-feedback" class="settings-feedback" aria-live="polite"></div>
             </section>
 
             <!-- About Section -->
@@ -84,10 +85,10 @@
                     About
                 </h3>
                 <div class="settings-item">
-                    <p><strong>Sambhota Tutor</strong> v1.0.0</p>
+                    <p><strong>Sambhota Tutor</strong> v1.1.0</p>
                     <p>An Open Education Resource for learning Tibetan script.</p>
                     <p style="margin-top: 1rem;">
-                        <a href="https://github.com" target="_blank">View on GitHub</a> |
+                        <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a> |
                         <a href="about.html">Learn more</a>
                     </p>
                 </div>
@@ -103,10 +104,10 @@
                     Data Management
                 </h3>
                 <p class="settings-description">
-                    Clear all locally stored data including your API key and chat history.
+                    Remove everything Sambhota Tutor has saved in this browser, including your API key.
                 </p>
                 <div class="settings-item">
-                    <button onclick="clearAllData()" class="btn btn-danger btn-small">Clear All Data</button>
+                    <button type="button" id="clear-data-btn" class="btn btn-danger btn-small">Clear All Data</button>
                 </div>
             </section>
         </div>
@@ -115,67 +116,11 @@
     <footer>
         <p>
             Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com" target="_blank">View on GitHub</a>
+            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
         </p>
     </footer>
 
-    <script>
-        // Load saved key on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            const savedKey = localStorage.getItem('gemini_api_key');
-            if (savedKey) {
-                document.getElementById('api-key').value = savedKey;
-            }
-        });
-
-        function toggleKeyVisibility() {
-            const input = document.getElementById('api-key');
-            const icon = document.getElementById('eye-icon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
-            } else {
-                input.type = 'password';
-                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
-            }
-        }
-
-        function saveApiKey() {
-            const key = document.getElementById('api-key').value.trim();
-            const feedback = document.getElementById('api-feedback');
-
-            if (!key) {
-                feedback.innerHTML = '<span class="error">Please enter an API key</span>';
-                return;
-            }
-
-            if (!key.startsWith('AIza')) {
-                feedback.innerHTML = '<span class="error">API key should start with "AIza..."</span>';
-                return;
-            }
-
-            localStorage.setItem('gemini_api_key', key);
-            feedback.innerHTML = '<span class="success">API key saved successfully!</span>';
-            setTimeout(() => { feedback.innerHTML = ''; }, 3000);
-        }
-
-        function removeApiKey() {
-            if (confirm('Remove your API key?')) {
-                localStorage.removeItem('gemini_api_key');
-                document.getElementById('api-key').value = '';
-                document.getElementById('api-feedback').innerHTML = '<span class="success">API key removed</span>';
-                setTimeout(() => { document.getElementById('api-feedback').innerHTML = ''; }, 3000);
-            }
-        }
-
-        function clearAllData() {
-            if (confirm('This will remove your API key and all stored data. Continue?')) {
-                localStorage.clear();
-                document.getElementById('api-key').value = '';
-                document.getElementById('api-feedback').innerHTML = '<span class="success">All data cleared</span>';
-                setTimeout(() => { document.getElementById('api-feedback').innerHTML = ''; }, 3000);
-            }
-        }
-    </script>
+    <script src="gemini.js"></script>
+    <script src="settings.js"></script>
 </body>
 </html>

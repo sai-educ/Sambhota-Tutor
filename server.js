@@ -1,81 +1,46 @@
+// Sambhota Tutor - static file server.
+// The AI tutor calls Google's Gemini API straight from the learner's browser, so this server
+// only serves the files in public/ and never sees API keys or questions.
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
 
+const DEFAULT_PORT = 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const CONTENT_SECURITY_POLICY = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    'font-src https://fonts.gstatic.com',
+    "img-src 'self' data:",
+    "connect-src 'self' https://generativelanguage.googleapis.com",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'"
+].join('; ');
+
+const SECURITY_HEADERS = {
+    'Content-Security-Policy': CONTENT_SECURITY_POLICY,
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
+
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-// Middleware
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-
-// API endpoint for Gemini AI (optional - users provide their own key)
-app.post('/api/chat', async (req, res) => {
-    const { message, apiKey } = req.body;
-
-    if (!apiKey) {
-        return res.status(400).json({
-            error: 'Please provide your Gemini API key in settings'
-        });
-    }
-
-    try {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{
-                            text: `You are a friendly and knowledgeable Tibetan language tutor. Help the learner understand Tibetan script, pronunciation, and basic vocabulary. Be encouraging and provide clear explanations.
-
-User question: ${message}`
-                        }]
-                    }],
-                    generationConfig: {
-                        temperature: 0.7,
-                        maxOutputTokens: 1024,
-                    }
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (data.error) {
-            return res.status(400).json({ error: data.error.message });
-        }
-
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text ||
-                      'I could not generate a response. Please try again.';
-
-        res.json({ reply });
-    } catch (error) {
-        console.error('Gemini API error:', error);
-        res.status(500).json({
-            error: 'Failed to connect to AI service. Please check your API key.'
-        });
-    }
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+    res.set(SECURITY_HEADERS);
+    next();
 });
+app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
+app.use((req, res) => res.status(404).type('text').send('Page not found'));
 
-// Serve index.html for root
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+if (require.main === module) {
+    const port = Number(process.env.PORT) || DEFAULT_PORT;
+    app.listen(port, () => {
+        console.log(`Sambhota Tutor is running at http://localhost:${port}`);
+    });
+}
 
-app.listen(PORT, () => {
-    console.log(`
-    ════════════════════════════════════════════
-
-       སམ་བྷོ་ཊ་  Sambhota Tutor
-
-       Server running at http://localhost:${PORT}
-
-       Open your browser to start learning!
-
-    ════════════════════════════════════════════
-    `);
-});
+module.exports = app;

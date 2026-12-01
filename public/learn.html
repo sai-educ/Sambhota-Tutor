@@ -38,16 +38,23 @@
         </section>
 
         <!-- Tabs -->
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="alphabet">Alphabet (ཀ་ཁ)</button>
-            <button class="tab-btn" data-tab="vowels">Vowels (དབྱངས)</button>
-            <button class="tab-btn" data-tab="numbers">Numbers (གྲངས་ཀ)</button>
+        <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="alphabet" role="tab" aria-selected="true">Alphabet (<span class="tibetan-inline">ཀ་ཁ</span>)</button>
+            <button class="tab-btn" data-tab="vowels" role="tab" aria-selected="false">Vowels (<span class="tibetan-inline">དབྱངས</span>)</button>
+            <button class="tab-btn" data-tab="numbers" role="tab" aria-selected="false">Numbers (<span class="tibetan-inline">གྲངས་ཀ</span>)</button>
         </div>
 
         <!-- Alphabet Tab -->
         <div id="alphabet" class="tab-content active">
-            <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-light);">
-                Click on any letter to learn more about it.
+            <p class="learn-note">
+                The 30 consonants are read in rows of four, left to right, just like the traditional
+                <span class="tibetan-inline">ཀ་ཁ</span> (ka-kha) chart. Every letter carries a built-in
+                "a" sound. Click a letter to read how it is pronounced and see an example word.
+            </p>
+            <p class="learn-note">
+                <span class="tone-tag tone-high">high tone</span> and
+                <span class="tone-tag tone-low">low tone</span> letters are said with a higher or lower
+                pitch in Central (Lhasa) Tibetan. Latin letters show the Wylie spelling.
             </p>
             <div class="alphabet-grid" id="alphabet-grid">
                 <!-- Letters will be populated by JavaScript -->
@@ -56,8 +63,10 @@
 
         <!-- Vowels Tab -->
         <div id="vowels" class="tab-content">
-            <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-light);">
-                Tibetan has four vowel signs that modify the inherent 'a' sound of consonants.
+            <p class="learn-note">
+                Tibetan has four vowel signs. A vowel sign never stands alone: it is written above or
+                below a consonant and replaces that letter's built-in "a" sound. Here each sign is shown
+                on <span class="tibetan-inline">ཨ</span> (a) and on <span class="tibetan-inline">ཀ</span> (ka).
             </p>
             <div class="vowels-grid" id="vowels-grid">
                 <!-- Vowels will be populated by JavaScript -->
@@ -66,8 +75,9 @@
 
         <!-- Numbers Tab -->
         <div id="numbers" class="tab-content">
-            <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-light);">
-                Learn Tibetan numerals and their pronunciation.
+            <p class="learn-note">
+                Tibetan numerals work like the digits 0-9: ten is written <span class="tibetan-inline">༡༠</span>.
+                Each card shows the numeral, the written number word, its Wylie spelling and how to say it.
             </p>
             <div class="numbers-grid" id="numbers-grid">
                 <!-- Numbers will be populated by JavaScript -->
@@ -87,7 +97,7 @@
     <footer>
         <p>
             Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com" target="_blank">View on GitHub</a>
+            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
         </p>
     </footer>
 

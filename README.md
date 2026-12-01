@@ -1,172 +1,125 @@
 # སམ་བྷོ་ཊ Sambhota Tutor
 
-An **Open Education Resource** for learning the Tibetan script (alphabet and numbers). Built in service of **Open Science** to make Tibetan language education accessible to learners of all ages worldwide.
+An **Open Education Resource** for learning the Tibetan script: the alphabet, vowel signs and numerals. Built in service of **Open Science** to make Tibetan language education accessible to learners of all ages worldwide.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)
 
 ## Overview
 
-Sambhota Tutor is a free, interactive tutoring system for learning the Tibetan writing system. Named after **Thonmi Sambhota** (ཐོན་མི་སམ་བྷོ་ཊ), the 7th-century scholar who created the Tibetan script, this project aims to preserve and teach this beautiful writing system.
+Sambhota Tutor is a free, interactive tutoring system for learning the Tibetan writing system. It is named after **Thonmi Sambhota** (ཐོན་མི་སམ་བྷོ་ཊ), the 7th-century scholar credited with creating the Tibetan script.
 
 ### Features
 
-- **30 Consonants** - Complete Tibetan alphabet with pronunciation guides
-- **4 Vowel Signs** - Learn how vowel markers modify sounds
-- **Numbers 0-10** - Tibetan numerals with spoken forms
-- **AI Tutor** - Optional Gemini-powered assistant for questions
-- **Mobile Responsive** - Learn on any device
-- **No Account Required** - Start learning immediately
+- **30 consonants** in the traditional ཀ་ཁ (ka-kha) chart order, each with its Wylie spelling, tone class (high or low), a pronunciation hint and an example word
+- **4 vowel signs**, shown on ཨ and on ཀ, with their Tibetan names (གི་གུ, ཞབས་ཀྱུ, འགྲེང་བུ, ན་རོ)
+- **Numerals ༠-༡༠** with the written number word, Wylie spelling and pronunciation
+- **Tracing practice** for every consonant, vowel combination and numeral, with live green/red feedback, a score, undo, and a "from memory" mode
+- **AI tutor** (optional) powered by Google Gemini, using the learner's own free API key
+- **Mobile friendly** and **no account required**
 
 ## Quick Start
 
-### Prerequisites
-
-- Node.js 18.0.0 or higher
-- npm or yarn
-
-### Installation
+Requires Node.js 18 or newer.
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/sambhota-tutor.git
-cd sambhota-tutor
-
-# Install dependencies
+git clone https://github.com/sai-educ/Sambhota-Tutor.git
+cd Sambhota-Tutor
 npm install
-
-# Start the server
 npm start
 ```
 
-Open your browser to `http://localhost:3000`
+Open `http://localhost:3000`.
+
+Run the tests:
+
+```bash
+npm test
+```
+
+## How the Tibetan text is handled
+
+- **Fonts.** Tibetan text uses [Noto Serif Tibetan](https://fonts.google.com/noto/specimen/Noto+Serif+Tibetan), with [Jomolhari](https://fonts.google.com/specimen/Jomolhari) and system Tibetan fonts as fallbacks, loaded from Google Fonts. (Google Fonts has no "Noto Sans Tibetan"; requesting it silently loads nothing.)
+- **Letter data** lives in [`public/data.js`](public/data.js):
+  - `wylie` is the Extended Wylie transliteration (the spelling).
+  - `phonetic` is an approximate Central (Lhasa) Tibetan pronunciation (how it is said).
+  - `tone` is the traditional high/low tone class of each consonant.
+  - Every example word contains its letter as the root letter. When another letter is written in front of it (a prefix, as in མཛེས་པ), the example includes a note.
+- **Tests** in [`test/data.test.js`](test/data.test.js) check the data: the traditional letter order, code points, tone classes, that each example word contains its letter, vowel signs and numeral code points.
+
+Corrections from native speakers and teachers are very welcome. Please [open an issue](https://github.com/sai-educ/Sambhota-Tutor/issues).
+
+## Tracing practice
+
+The tracing guide is the real letter drawn from the Tibetan font, so every letter, vowel combination and numeral has the correct shape. The learner's ink turns green on the letter and red outside it. **Check** scores two things:
+
+- **Letter covered:** how much of the letter the learner traced.
+- **On the letter:** how much of the learner's ink stayed on it.
+
+**Hide letter** hides the guide so learners can write from memory between the head and base lines; Check then reveals the letter for comparison. Scoring and layout are pure functions in [`public/trace-core.js`](public/trace-core.js) with tests in [`test/trace-core.test.js`](test/trace-core.test.js).
 
 ## Using the AI Tutor
 
-The AI tutor feature uses Google's Gemini API, which offers a free tier.
+The AI tutor uses Google's Gemini API, which has a free tier.
 
-### Getting a Free API Key
+1. Get a free key from [Google AI Studio](https://aistudio.google.com/app/apikey). The in-app [instructions page](public/instructions.html) walks through it.
+2. Paste the key on the **AI Tutor** page (or on **Settings**).
 
-1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Sign in with your Google account
-3. Click "Create API Key"
-4. Copy your new API key
+**Privacy:** the key is saved only in the learner's browser (localStorage). Questions and the key go **directly from the browser to Google** (`generativelanguage.googleapis.com`). The Sambhota Tutor server never receives them.
 
-### Configuring the API Key
+The tutor uses the `gemini-flash-latest` model alias. If that alias is unavailable for a key, it lists the models the key can use and picks the newest stable Flash model. It keeps the last few messages so learners can ask follow-up questions.
 
-1. Go to the Learn page
-2. Click "API Settings"
-3. Paste your API key
-4. Your key is stored locally in your browser only
+## Deploying
 
-**Privacy Note**: Your API key is never sent to our servers. It's stored in your browser's localStorage and sent directly to Google's API.
+`npm start` runs [`server.js`](server.js), a small Express server that serves `public/` and adds security headers (including a Content Security Policy). Any Node.js host works.
 
-## Deploying to Vercel
-
-### Option 1: One-Click Deploy
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/sambhota-tutor)
-
-### Option 2: Manual Deploy
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-```
-
-### Vercel Configuration
-
-Create a `vercel.json` file (already included):
-
-```json
-{
-  "version": 2,
-  "builds": [
-    {
-      "src": "server.js",
-      "use": "@vercel/node"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "server.js"
-    }
-  ]
-}
-```
+The public site, https://sambhota-tutor.vercel.app, runs on Vercel's free Hobby plan. [`vercel.json`](vercel.json) sends the same security headers as `server.js` (a test keeps the two in step). Because the site needs no server-side API, it can also be hosted as static files from `public/` (for example on GitHub Pages or Netlify). In that case, set the security headers from `server.js` in your host's configuration.
 
 ## Project Structure
 
 ```
-sambhota-tutor/
-├── server.js           # Express server
-├── package.json        # Dependencies
-├── vercel.json         # Vercel deployment config
+Sambhota-Tutor/
+├── server.js             # Static file server with security headers
+├── vercel.json           # Vercel deployment config
 ├── public/
-│   ├── index.html      # Home page
-│   ├── learn.html      # Learning interface
-│   ├── alphabet.html   # Letter detail page
-│   ├── about.html      # About page
-│   ├── style.css       # Styles with Tibetan fonts
-│   ├── data.js         # Tibetan alphabet/numbers data
-│   └── app.js          # Frontend JavaScript
-└── README.md
+│   ├── index.html        # Home page
+│   ├── learn.html        # Alphabet chart, vowels and numerals
+│   ├── alphabet.html     # Letter detail page (letter.js)
+│   ├── practice.html     # Tracing practice (tracing.js, trace-core.js)
+│   ├── tutor.html        # AI tutor chat (tutor.js, gemini.js)
+│   ├── settings.html     # API key and data settings (settings.js)
+│   ├── instructions.html # How to get a Gemini API key
+│   ├── about.html        # About the project
+│   ├── data.js           # Tibetan letters, vowels and numerals
+│   ├── app.js            # Learn page rendering
+│   └── style.css         # Styles and Tibetan font setup
+└── test/                 # node:test tests (npm test)
 ```
-
-## The Tibetan Alphabet
-
-The Tibetan script consists of:
-
-| Component | Count | Example |
-|-----------|-------|---------|
-| Consonants | 30 | ཀ ཁ ག ང |
-| Vowel Signs | 4 | ི ུ ེ ོ |
-| Numbers | 10 | ༡ ༢ ༣ ༤ |
-
-Each consonant has an inherent 'a' vowel sound. Vowel signs modify this sound when placed above or below the consonant.
 
 ## Contributing
 
-We welcome contributions! Here's how you can help:
-
-- **Native Speakers**: Help verify pronunciation guides
-- **Educators**: Suggest pedagogical improvements
-- **Developers**: Submit bug fixes and features
-- **Translators**: Help translate the interface
-
-### Development
-
-```bash
-# Clone and install
-git clone https://github.com/yourusername/sambhota-tutor.git
-cd sambhota-tutor
-npm install
-
-# Run in development
-npm run dev
-```
+- **Native speakers and teachers:** check pronunciations, example words and tone notes in `public/data.js`.
+- **Educators:** suggest pedagogical improvements.
+- **Developers:** fix bugs and add features. Please run `npm test` before opening a pull request.
+- **Translators:** help translate the interface.
 
 ## Technology Stack
 
-- **Backend**: Node.js, Express
-- **Frontend**: Vanilla HTML, CSS, JavaScript
-- **Font**: Noto Sans Tibetan (Google Fonts)
-- **AI**: Google Gemini API (optional)
-- **Hosting**: Vercel-ready
+- **Frontend:** vanilla HTML, CSS and JavaScript
+- **Server:** Node.js and Express (static files only)
+- **Fonts:** Noto Serif Tibetan, Jomolhari, Inter (Google Fonts)
+- **AI:** Google Gemini API (optional, called from the browser)
+- **Tests:** Node's built-in test runner
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](LICENSE).
 
 ## Acknowledgments
 
-- **Thonmi Sambhota** - Creator of the Tibetan script (7th century)
-- **Google** - Noto Sans Tibetan font
-- **Open Education Community** - For promoting accessible learning
+- **Thonmi Sambhota**, creator of the Tibetan script (7th century)
+- **Google Noto** and **Christopher J. Fynn** (Jomolhari) for open Tibetan fonts
+- The **open education community** for promoting accessible learning
 
 ---
 

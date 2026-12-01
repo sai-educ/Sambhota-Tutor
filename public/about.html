@@ -34,7 +34,7 @@
     <main>
         <article class="about-content animate-in">
             <h1>About Sambhota Tutor</h1>
-            <div class="tibetan-title">སམ་བྷོ་ཊ་སློབ་དཔོན་གྱི་སྐོར།</div>
+            <div class="tibetan-title" lang="bo">སམ་བྷོ་ཊ་སློབ་དཔོན་གྱི་སྐོར།</div>
 
             <h2>Our Mission</h2>
             <p>
@@ -49,23 +49,24 @@
 
             <h2>Why "Sambhota"?</h2>
             <p>
-                This project is named after <strong>Thonmi Sambhota</strong> (ཐོན་མི་སམ་བྷོ་ཊ),
+                This project is named after <strong>Thonmi Sambhota</strong> (<span class="tibetan-inline" lang="bo">ཐོན་མི་སམ་བྷོ་ཊ</span>),
                 the 7th-century Tibetan scholar and minister who is credited with creating the Tibetan
-                script around 650 CE.
+                script.
             </p>
             <p>
-                Sent by Emperor Songtsen Gampo to study in India, Thonmi Sambhota returned with knowledge
-                of Sanskrit and Brahmi scripts. He adapted these to create a writing system perfectly
+                According to Tibetan tradition, Emperor Songtsen Gampo sent Thonmi Sambhota to India,
+                where he studied Sanskrit and Indian scripts. He adapted them into a writing system
                 suited to the Tibetan language, establishing a foundation for Tibetan literature,
                 philosophy, and Buddhist scholarship that continues to this day.
             </p>
 
             <h2>What You'll Learn</h2>
             <ul>
-                <li><strong>30 Consonants</strong> - The complete Tibetan alphabet with pronunciation guides</li>
+                <li><strong>30 Consonants</strong> - The complete Tibetan alphabet with Wylie spelling, tone and pronunciation guides</li>
                 <li><strong>4 Vowel Signs</strong> - How vowel markers modify consonant sounds</li>
                 <li><strong>Numbers 0-10</strong> - Tibetan numerals and their spoken forms</li>
-                <li><strong>Example Words</strong> - Practical vocabulary for each letter</li>
+                <li><strong>Example Words</strong> - A real word for every letter</li>
+                <li><strong>Tracing Practice</strong> - Trace each letter over its real shape, with instant feedback</li>
             </ul>
 
             <h2>AI Tutor Feature</h2>
@@ -78,10 +79,10 @@
                 To use the AI tutor:
             </p>
             <ol style="margin: 1rem 0 1rem 2rem;">
-                <li>Visit <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                <li>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a></li>
                 <li>Create a free API key</li>
-                <li>Enter your key in the settings on the Learn page</li>
-                <li>Your key is stored locally in your browser only</li>
+                <li>Paste it on the <a href="tutor.html">AI Tutor</a> page (or in <a href="settings.html">Settings</a>)</li>
+                <li>Your key is saved only in your browser and is sent only to Google</li>
             </ol>
 
             <h2>Open Source</h2>
@@ -105,10 +106,10 @@
                 Sambhota Tutor is built with:
             </p>
             <ul>
-                <li><strong>Node.js & Express</strong> - Server-side framework</li>
-                <li><strong>Vanilla HTML/CSS/JS</strong> - No heavy frameworks for fast loading</li>
-                <li><strong>Noto Sans Tibetan</strong> - High-quality Unicode Tibetan font</li>
-                <li><strong>Gemini API</strong> - Optional AI tutoring capabilities</li>
+                <li><strong>Vanilla HTML/CSS/JS</strong> - No heavy frameworks, so pages load fast</li>
+                <li><strong>Node.js & Express</strong> - A small server that only serves the pages</li>
+                <li><strong>Noto Serif Tibetan</strong> and <strong>Jomolhari</strong> - Open Unicode Tibetan fonts</li>
+                <li><strong>Gemini API</strong> - Optional AI tutor, called directly from your browser</li>
             </ul>
             <p>
                 The project is designed to be easily deployable on platforms like Vercel, Netlify,
@@ -121,7 +122,7 @@
             </p>
             <ul>
                 <li>The Tibetan language community for preserving this beautiful script</li>
-                <li>Google for providing free access to Noto Sans Tibetan font</li>
+                <li>Google's Noto project and Christopher J. Fynn (Jomolhari) for open Tibetan fonts</li>
                 <li>The open education and open science communities</li>
                 <li>All contributors and educators who help improve this resource</li>
             </ul>
@@ -131,7 +132,7 @@
                 Found a mistake? Have suggestions? Want to contribute?
             </p>
             <ul>
-                <li><a href="https://github.com" target="_blank">Open an issue on GitHub</a></li>
+                <li><a href="https://github.com/sai-educ/Sambhota-Tutor/issues" target="_blank" rel="noopener">Open an issue on GitHub</a></li>
                 <li>Submit a pull request with improvements</li>
                 <li>Help translate the interface into other languages</li>
             </ul>
@@ -150,7 +151,7 @@
     <footer>
         <p>
             Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com" target="_blank">View on GitHub</a>
+            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
             | Created in service of Open Science
         </p>
     </footer>

@@ -2,7 +2,9 @@
 /* Open Education Resource for Tibetan Script Learning */
 
 /* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tibetan:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+/* Noto Serif Tibetan is the Unicode Tibetan font on Google Fonts (there is no "Noto Sans Tibetan").
+   Jomolhari is a traditional dbu-can font used as a fallback. */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Tibetan:wght@400;500;600;700&family=Jomolhari&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
     --primary-color: #8B4513;
@@ -18,9 +20,15 @@
     --shadow-color: rgba(139, 69, 19, 0.1);
     --gradient-start: #FFF8F0;
     --gradient-end: #FFE8D4;
-    --tibetan-font: 'Noto Sans Tibetan', 'Jomolhari', serif;
-    --heading-font: 'Inter', sans-serif;
-    --body-font: 'Inter', sans-serif;
+    --tibetan-font: 'Noto Serif Tibetan', 'Jomolhari', 'Kailasa', 'Microsoft Himalaya', serif;
+    --tibetan-line-height: 1.6;
+    /* Tibetan fonts follow Inter so Tibetan words inside English text (e.g. AI answers) render correctly */
+    --heading-font: 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
+    --body-font: 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 * {
@@ -201,9 +209,11 @@ main {
 /* Alphabet Grid */
 .alphabet-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
     padding: 1rem;
+    max-width: 640px;
+    margin: 0 auto;
 }
 
 .letter-card {
@@ -229,11 +239,13 @@ main {
     font-size: 3rem;
     color: var(--primary-color);
     display: block;
-    margin-bottom: 0.5rem;
-    line-height: 1.2;
+    margin-bottom: 0.25rem;
+    line-height: var(--tibetan-line-height);
 }
 
 .letter-card .romanization {
+    display: block;
+    margin-bottom: 0.25rem;
     font-family: var(--body-font);
     font-size: 0.9rem;
     color: var(--text-light);
@@ -269,6 +281,7 @@ main {
     color: var(--accent-color);
     display: block;
     margin-bottom: 0.5rem;
+    line-height: var(--tibetan-line-height);
 }
 
 .number-card .value {
@@ -311,7 +324,7 @@ main {
     font-family: var(--tibetan-font);
     font-size: 8rem;
     color: var(--primary-color);
-    line-height: 1.2;
+    line-height: var(--tibetan-line-height);
 }
 
 .letter-display .romanization {
@@ -347,10 +360,111 @@ main {
     color: var(--text-color);
 }
 
-.info-item .tibetan-example {
+/* Example word: Tibetan, Wylie, pronunciation and meaning kept apart so each gets the right font */
+.example-word .tibetan-example {
     font-family: var(--tibetan-font);
-    font-size: 1.5rem;
+    font-size: 2rem;
+    line-height: var(--tibetan-line-height);
     color: var(--primary-dark);
+    display: block;
+}
+
+.example-word .example-meta {
+    font-size: 1rem;
+    color: var(--text-light);
+}
+
+.example-word .example-note {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--text-light);
+    font-style: italic;
+}
+
+.letter-display .tone-tag {
+    margin-top: 0.5rem;
+}
+
+.vowel-combos {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.vowel-combo {
+    text-align: center;
+}
+
+.vowel-combo .tibetan {
+    font-family: var(--tibetan-font);
+    font-size: 2.25rem;
+    line-height: var(--tibetan-line-height);
+    color: var(--primary-color);
+    display: block;
+}
+
+.vowel-combo .wylie {
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.practice-link {
+    display: inline-flex;
+    margin-top: 1.5rem;
+}
+
+/* Tone tags: high and low tone consonants */
+.tone-tag {
+    display: inline-block;
+    font-family: var(--body-font);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+}
+
+.tone-tag.tone-high {
+    background: #FCE8E6;
+    color: #9B2C2C;
+}
+
+.tone-tag.tone-low {
+    background: #E6EEF7;
+    color: #2C4A6B;
+}
+
+.learn-note {
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+/* Tibetan words inside Latin text */
+.tibetan-inline {
+    font-family: var(--tibetan-font);
+    font-size: 1.15em;
+}
+
+/* Vowel and number cards */
+.vowel-card .tibetan-vowel {
+    line-height: var(--tibetan-line-height);
+    display: block;
+}
+
+.vowel-card .vowel-name {
+    font-size: 0.95rem;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.number-card .wylie {
+    font-size: 0.8rem;
+    color: var(--text-light);
 }
 
 /* Navigation between letters */
@@ -660,8 +774,11 @@ main {
 }
 
 .feature-card .icon {
+    font-family: var(--tibetan-font);
     font-size: 3rem;
-    margin-bottom: 1rem;
+    line-height: var(--tibetan-line-height);
+    margin-bottom: 0.5rem;
+    color: var(--primary-color);
 }
 
 .feature-card h3 {
@@ -741,7 +858,23 @@ footer a:hover {
     }
 
     .nav-links {
-        gap: 1rem;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links a {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.95rem;
+    }
+
+    .tabs {
+        justify-content: center;
+    }
+
+    .tab-btn {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.9rem;
     }
 
     .hero h1 {
@@ -753,7 +886,16 @@ footer a:hover {
     }
 
     .alphabet-grid {
-        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+    }
+
+    .letter-card {
+        padding: 0.75rem 0.25rem;
+    }
+
+    .letter-card .tibetan {
+        font-size: 2.25rem;
     }
 
     .letter-detail {
@@ -784,6 +926,16 @@ footer a:hover {
 
 .animate-in {
     animation: fadeIn 0.5s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-in {
+        animation: none;
+    }
+
+    * {
+        transition: none !important;
+    }
 }
 
 /* Loading State */

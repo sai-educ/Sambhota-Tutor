@@ -1,74 +1,120 @@
-// Sambhota Tutor - Tibetan Alphabet and Numbers Data
-// Named after Thonmi Sambhota, the 7th-century scholar who created the Tibetan script
+// Sambhota Tutor - Tibetan alphabet, vowel and number data
+// Named after Thonmi Sambhota, the 7th-century scholar credited with creating the Tibetan script.
+//
+// Conventions
+// - wylie:    Extended Wylie transliteration (how the word is spelled).
+// - phonetic: Approximate Central (Lhasa) Tibetan pronunciation (how the word is said).
+// - tone:     'high' or 'low', the traditional tone class of each consonant in Central Tibetan.
+// - Every example word contains its letter as the root letter. If another letter is written
+//   in front of it (a prefix), the example carries a note saying so.
+// Native speakers: corrections are welcome. Please open an issue on GitHub.
+
+const LETTERS_PER_ROW = 4;
 
 const TIBETAN_ALPHABET = [
-    // 30 Consonants (Base Letters)
-    { letter: 'ཀ', romanization: 'ka', pronunciation: 'ka (like "car")', category: 'consonant', order: 1, example: 'ཀ་བ (ka-ba) = pillar' },
-    { letter: 'ཁ', romanization: 'kha', pronunciation: 'kha (aspirated k)', category: 'consonant', order: 2, example: 'ཁང་པ (khang-pa) = house' },
-    { letter: 'ག', romanization: 'ga', pronunciation: 'ga (like "go")', category: 'consonant', order: 3, example: 'གླང (lang) = ox' },
-    { letter: 'ང', romanization: 'nga', pronunciation: 'nga (like "sing")', category: 'consonant', order: 4, example: 'ང (nga) = I/me' },
-    { letter: 'ཅ', romanization: 'ca', pronunciation: 'ca (like "church")', category: 'consonant', order: 5, example: 'ཅ་ལག (ca-lag) = thing' },
-    { letter: 'ཆ', romanization: 'cha', pronunciation: 'cha (aspirated ch)', category: 'consonant', order: 6, example: 'ཆུ (chu) = water' },
-    { letter: 'ཇ', romanization: 'ja', pronunciation: 'ja (like "jam")', category: 'consonant', order: 7, example: 'ཇ (ja) = tea' },
-    { letter: 'ཉ', romanization: 'nya', pronunciation: 'nya (like "canyon")', category: 'consonant', order: 8, example: 'ཉི་མ (nyi-ma) = sun' },
-    { letter: 'ཏ', romanization: 'ta', pronunciation: 'ta (like "top")', category: 'consonant', order: 9, example: 'ཏོག (tog) = top/peak' },
-    { letter: 'ཐ', romanization: 'tha', pronunciation: 'tha (aspirated t)', category: 'consonant', order: 10, example: 'ཐུགས (thugs) = mind (hon.)' },
-    { letter: 'ད', romanization: 'da', pronunciation: 'da (like "do")', category: 'consonant', order: 11, example: 'དཀར་པོ (dkar-po) = white' },
-    { letter: 'ན', romanization: 'na', pronunciation: 'na (like "no")', category: 'consonant', order: 12, example: 'ནམ་མཁའ (nam-mkha) = sky' },
-    { letter: 'པ', romanization: 'pa', pronunciation: 'pa (like "pa")', category: 'consonant', order: 13, example: 'པོ་ཏ་ལ (po-ta-la) = Potala' },
-    { letter: 'ཕ', romanization: 'pha', pronunciation: 'pha (aspirated p)', category: 'consonant', order: 14, example: 'ཕ་མ (pha-ma) = parents' },
-    { letter: 'བ', romanization: 'ba', pronunciation: 'ba (like "ball")', category: 'consonant', order: 15, example: 'བོད (bod) = Tibet' },
-    { letter: 'མ', romanization: 'ma', pronunciation: 'ma (like "ma")', category: 'consonant', order: 16, example: 'མི (mi) = person' },
-    { letter: 'ཙ', romanization: 'tsa', pronunciation: 'tsa (like "bits")', category: 'consonant', order: 17, example: 'ཚ་བ (tsha-ba) = hot' },
-    { letter: 'ཚ', romanization: 'tsha', pronunciation: 'tsha (aspirated ts)', category: 'consonant', order: 18, example: 'ཚིག (tshig) = word' },
-    { letter: 'ཛ', romanization: 'dza', pronunciation: 'dza (like "adze")', category: 'consonant', order: 19, example: 'མཛེས་པ (mdzes-pa) = beautiful' },
-    { letter: 'ཝ', romanization: 'wa', pronunciation: 'wa (like "water")', category: 'consonant', order: 20, example: 'ཝ་མོ (wa-mo) = fox' },
-    { letter: 'ཞ', romanization: 'zha', pronunciation: 'zha (like "azure")', category: 'consonant', order: 21, example: 'ཞི་བདེ (zhi-bde) = peace' },
-    { letter: 'ཟ', romanization: 'za', pronunciation: 'za (like "zoo")', category: 'consonant', order: 22, example: 'ཟ་མ (za-ma) = food' },
-    { letter: 'འ', romanization: "'a", pronunciation: "'a (glottal stop)", category: 'consonant', order: 23, example: 'འོད (\'od) = light' },
-    { letter: 'ཡ', romanization: 'ya', pronunciation: 'ya (like "yes")', category: 'consonant', order: 24, example: 'ཡག་པོ (yag-po) = good' },
-    { letter: 'ར', romanization: 'ra', pronunciation: 'ra (like "run")', category: 'consonant', order: 25, example: 'རི (ri) = mountain' },
-    { letter: 'ལ', romanization: 'la', pronunciation: 'la (like "la")', category: 'consonant', order: 26, example: 'ལམ (lam) = path' },
-    { letter: 'ཤ', romanization: 'sha', pronunciation: 'sha (like "ship")', category: 'consonant', order: 27, example: 'ཤེས་རབ (shes-rab) = wisdom' },
-    { letter: 'ས', romanization: 'sa', pronunciation: 'sa (like "sun")', category: 'consonant', order: 28, example: 'སེམས (sems) = mind' },
-    { letter: 'ཧ', romanization: 'ha', pronunciation: 'ha (like "hat")', category: 'consonant', order: 29, example: 'ཧ་ལས (ha-las) = surprise!' },
-    { letter: 'ཨ', romanization: 'a', pronunciation: 'a (like "ah")', category: 'consonant', order: 30, example: 'ཨ་མ (a-ma) = mother' }
+    { order: 1, letter: 'ཀ', wylie: 'ka', tone: 'high', sound: 'k as in "skin" (no puff of air)',
+        example: { tibetan: 'ཀ་བ', wylie: 'ka ba', phonetic: 'kawa', meaning: 'pillar' } },
+    { order: 2, letter: 'ཁ', wylie: 'kha', tone: 'high', sound: 'k as in "kite", with a puff of air',
+        example: { tibetan: 'ཁང་པ', wylie: 'khang pa', phonetic: 'khangpa', meaning: 'house' } },
+    { order: 3, letter: 'ག', wylie: 'ga', tone: 'low', sound: 'g as in "go"; in Lhasa speech closer to a soft k, said with a low tone',
+        example: { tibetan: 'གངས་རི', wylie: 'gangs ri', phonetic: 'gangri', meaning: 'snow mountain' } },
+    { order: 4, letter: 'ང', wylie: 'nga', tone: 'low', sound: 'ng as in "sing", but at the start of the syllable',
+        example: { tibetan: 'ང', wylie: 'nga', phonetic: 'nga', meaning: 'I, me' } },
+    { order: 5, letter: 'ཅ', wylie: 'ca', tone: 'high', sound: 'ch as in "church", but with no puff of air',
+        example: { tibetan: 'ཅ་ལག', wylie: 'ca lag', phonetic: 'chalak', meaning: 'things, belongings' } },
+    { order: 6, letter: 'ཆ', wylie: 'cha', tone: 'high', sound: 'ch as in "church", with a puff of air',
+        example: { tibetan: 'ཆུ', wylie: 'chu', phonetic: 'chu', meaning: 'water' } },
+    { order: 7, letter: 'ཇ', wylie: 'ja', tone: 'low', sound: 'j as in "jam"; in Lhasa speech closer to a soft ch, said with a low tone',
+        example: { tibetan: 'ཇ', wylie: 'ja', phonetic: 'ja', meaning: 'tea' } },
+    { order: 8, letter: 'ཉ', wylie: 'nya', tone: 'low', sound: 'ny as in "canyon"',
+        example: { tibetan: 'ཉི་མ', wylie: 'nyi ma', phonetic: 'nyima', meaning: 'sun' } },
+    { order: 9, letter: 'ཏ', wylie: 'ta', tone: 'high', sound: 't as in "stop" (no puff of air)',
+        example: { tibetan: 'ཏིལ', wylie: 'til', phonetic: 'til', meaning: 'sesame' } },
+    { order: 10, letter: 'ཐ', wylie: 'tha', tone: 'high', sound: 't as in "top", with a puff of air',
+        example: { tibetan: 'ཐག་པ', wylie: 'thag pa', phonetic: 'thakpa', meaning: 'rope' } },
+    { order: 11, letter: 'ད', wylie: 'da', tone: 'low', sound: 'd as in "dog"; in Lhasa speech closer to a soft t, said with a low tone',
+        example: { tibetan: 'དུང', wylie: 'dung', phonetic: 'dung', meaning: 'conch shell' } },
+    { order: 12, letter: 'ན', wylie: 'na', tone: 'low', sound: 'n as in "no"',
+        example: { tibetan: 'ནམ་མཁའ', wylie: "nam mkha'", phonetic: 'namkha', meaning: 'sky' } },
+    { order: 13, letter: 'པ', wylie: 'pa', tone: 'high', sound: 'p as in "spin" (no puff of air)',
+        example: { tibetan: 'པད་མ', wylie: 'pad ma', phonetic: 'pema', meaning: 'lotus' } },
+    { order: 14, letter: 'ཕ', wylie: 'pha', tone: 'high', sound: 'p as in "pin", with a puff of air',
+        example: { tibetan: 'ཕ་མ', wylie: 'pha ma', phonetic: 'phama', meaning: 'parents' } },
+    { order: 15, letter: 'བ', wylie: 'ba', tone: 'low', sound: 'b as in "ball"; in Lhasa speech closer to a soft p, said with a low tone',
+        example: { tibetan: 'བོད', wylie: 'bod', phonetic: 'pö', meaning: 'Tibet' } },
+    { order: 16, letter: 'མ', wylie: 'ma', tone: 'low', sound: 'm as in "mother"',
+        example: { tibetan: 'མི', wylie: 'mi', phonetic: 'mi', meaning: 'person' } },
+    { order: 17, letter: 'ཙ', wylie: 'tsa', tone: 'high', sound: 'ts as in "cats" (no puff of air)',
+        example: { tibetan: 'ཙོང', wylie: 'tsong', phonetic: 'tsong', meaning: 'onion' } },
+    { order: 18, letter: 'ཚ', wylie: 'tsha', tone: 'high', sound: 'ts as in "cats", with a puff of air',
+        example: { tibetan: 'ཚིག', wylie: 'tshig', phonetic: 'tsik', meaning: 'word' } },
+    { order: 19, letter: 'ཛ', wylie: 'dza', tone: 'low', sound: 'dz as in "adze"; in Lhasa speech closer to a soft ts, said with a low tone',
+        example: { tibetan: 'མཛེས་པ', wylie: 'mdzes pa', phonetic: 'dzepa', meaning: 'beautiful',
+            note: 'The མ in front is a prefix letter. ཛ is the root letter that carries the sound.' } },
+    { order: 20, letter: 'ཝ', wylie: 'wa', tone: 'low', sound: 'w as in "water"',
+        example: { tibetan: 'ཝ་མོ', wylie: 'wa mo', phonetic: 'wamo', meaning: 'fox' } },
+    { order: 21, letter: 'ཞ', wylie: 'zha', tone: 'low', sound: 'zh as in "measure"; in Lhasa speech closer to sh, said with a low tone',
+        example: { tibetan: 'ཞི་བདེ', wylie: 'zhi bde', phonetic: 'shidé', meaning: 'peace' } },
+    { order: 22, letter: 'ཟ', wylie: 'za', tone: 'low', sound: 'z as in "zoo"; in Lhasa speech closer to s, said with a low tone',
+        example: { tibetan: 'ཟ་མ', wylie: 'za ma', phonetic: 'sama', meaning: 'food' } },
+    { order: 23, letter: 'འ', wylie: "'a", tone: 'low', sound: 'a soft "a" vowel said with a low tone (called a-chung, "small a")',
+        example: { tibetan: 'འོད', wylie: "'od", phonetic: 'ö', meaning: 'light' } },
+    { order: 24, letter: 'ཡ', wylie: 'ya', tone: 'low', sound: 'y as in "yes"',
+        example: { tibetan: 'ཡག་པོ', wylie: 'yag po', phonetic: 'yakpo', meaning: 'good' } },
+    { order: 25, letter: 'ར', wylie: 'ra', tone: 'low', sound: 'r, lightly tapped or rolled',
+        example: { tibetan: 'རི', wylie: 'ri', phonetic: 'ri', meaning: 'mountain' } },
+    { order: 26, letter: 'ལ', wylie: 'la', tone: 'low', sound: 'l as in "love"',
+        example: { tibetan: 'ལམ', wylie: 'lam', phonetic: 'lam', meaning: 'path, road' } },
+    { order: 27, letter: 'ཤ', wylie: 'sha', tone: 'high', sound: 'sh as in "ship"',
+        example: { tibetan: 'ཤིང', wylie: 'shing', phonetic: 'shing', meaning: 'tree, wood' } },
+    { order: 28, letter: 'ས', wylie: 'sa', tone: 'high', sound: 's as in "sun"',
+        example: { tibetan: 'ས', wylie: 'sa', phonetic: 'sa', meaning: 'earth, ground' } },
+    { order: 29, letter: 'ཧ', wylie: 'ha', tone: 'high', sound: 'h as in "hat"',
+        example: { tibetan: 'ཧ་གོ', wylie: 'ha go', phonetic: 'hako', meaning: 'to understand' } },
+    { order: 30, letter: 'ཨ', wylie: 'a', tone: 'high', sound: 'a as in "father", with a clean start (called a-chen, "big a")',
+        example: { tibetan: 'ཨ་མ', wylie: 'a ma', phonetic: 'ama', meaning: 'mother' } }
 ];
 
+// The four vowel signs. A sign never stands alone: it is written on a consonant.
+// `withA` shows it on ཨ, the usual carrier letter for teaching vowels.
 const TIBETAN_VOWELS = [
-    { letter: 'ི', romanization: 'i', pronunciation: 'i (like "ee")', baseExample: 'ཀི (ki)', description: 'Gigu - placed above the consonant' },
-    { letter: 'ུ', romanization: 'u', pronunciation: 'u (like "oo")', baseExample: 'ཀུ (ku)', description: 'Zhapkyu - placed below the consonant' },
-    { letter: 'ེ', romanization: 'e', pronunciation: 'e (like "ay")', baseExample: 'ཀེ (ke)', description: 'Drengbu - placed above the consonant' },
-    { letter: 'ོ', romanization: 'o', pronunciation: 'o (like "oh")', baseExample: 'ཀོ (ko)', description: 'Naro - placed above the consonant' }
+    { sign: 'ི', wylie: 'i', name: 'gigu', nameTibetan: 'གི་གུ', position: 'above',
+        sound: 'i as in "machine"', withA: 'ཨི' },
+    { sign: 'ུ', wylie: 'u', name: 'zhabkyu', nameTibetan: 'ཞབས་ཀྱུ', position: 'below',
+        sound: 'u as in "rule"', withA: 'ཨུ' },
+    { sign: 'ེ', wylie: 'e', name: 'drengbu', nameTibetan: 'འགྲེང་བུ', position: 'above',
+        sound: 'e as in "café"', withA: 'ཨེ' },
+    { sign: 'ོ', wylie: 'o', name: 'naro', nameTibetan: 'ན་རོ', position: 'above',
+        sound: 'o as in "go", without the w glide', withA: 'ཨོ' }
 ];
 
 const TIBETAN_NUMBERS = [
-    { number: '༠', value: 0, romanization: 'zero', tibetanWord: 'ཀླད་ཀོར', pronunciation: 'lé-kor' },
-    { number: '༡', value: 1, romanization: 'one', tibetanWord: 'གཅིག', pronunciation: 'chik' },
-    { number: '༢', value: 2, romanization: 'two', tibetanWord: 'གཉིས', pronunciation: 'nyi' },
-    { number: '༣', value: 3, romanization: 'three', tibetanWord: 'གསུམ', pronunciation: 'sum' },
-    { number: '༤', value: 4, romanization: 'four', tibetanWord: 'བཞི', pronunciation: 'shi' },
-    { number: '༥', value: 5, romanization: 'five', tibetanWord: 'ལྔ', pronunciation: 'nga' },
-    { number: '༦', value: 6, romanization: 'six', tibetanWord: 'དྲུག', pronunciation: 'dru' },
-    { number: '༧', value: 7, romanization: 'seven', tibetanWord: 'བདུན', pronunciation: 'dün' },
-    { number: '༨', value: 8, romanization: 'eight', tibetanWord: 'བརྒྱད', pronunciation: 'gyé' },
-    { number: '༩', value: 9, romanization: 'nine', tibetanWord: 'དགུ', pronunciation: 'gu' },
-    { number: '༡༠', value: 10, romanization: 'ten', tibetanWord: 'བཅུ', pronunciation: 'chu' }
+    { numeral: '༠', value: 0, english: 'zero', word: 'ཀླད་ཀོར', wylie: 'klad kor', phonetic: 'lekor' },
+    { numeral: '༡', value: 1, english: 'one', word: 'གཅིག', wylie: 'gcig', phonetic: 'chik' },
+    { numeral: '༢', value: 2, english: 'two', word: 'གཉིས', wylie: 'gnyis', phonetic: 'nyi' },
+    { numeral: '༣', value: 3, english: 'three', word: 'གསུམ', wylie: 'gsum', phonetic: 'sum' },
+    { numeral: '༤', value: 4, english: 'four', word: 'བཞི', wylie: 'bzhi', phonetic: 'shi' },
+    { numeral: '༥', value: 5, english: 'five', word: 'ལྔ', wylie: 'lnga', phonetic: 'nga' },
+    { numeral: '༦', value: 6, english: 'six', word: 'དྲུག', wylie: 'drug', phonetic: 'druk' },
+    { numeral: '༧', value: 7, english: 'seven', word: 'བདུན', wylie: 'bdun', phonetic: 'dün' },
+    { numeral: '༨', value: 8, english: 'eight', word: 'བརྒྱད', wylie: 'brgyad', phonetic: 'gyé' },
+    { numeral: '༩', value: 9, english: 'nine', word: 'དགུ', wylie: 'dgu', phonetic: 'gu' },
+    { numeral: '༡༠', value: 10, english: 'ten', word: 'བཅུ', wylie: 'bcu', phonetic: 'chu' }
 ];
 
-// Helper function to get letter by order
 function getLetterByOrder(order) {
-    return TIBETAN_ALPHABET.find(item => item.order === order);
+    return TIBETAN_ALPHABET.find(item => item.order === order) || null;
 }
 
-// Helper function to get next/previous letter
-function getAdjacentLetter(currentOrder, direction) {
-    const newOrder = direction === 'next' ? currentOrder + 1 : currentOrder - 1;
-    if (newOrder < 1 || newOrder > 30) return null;
-    return getLetterByOrder(newOrder);
+/** The consonants grouped in rows of four, as in the traditional ka-kha chart. */
+function getAlphabetRows() {
+    const rows = [];
+    for (let i = 0; i < TIBETAN_ALPHABET.length; i += LETTERS_PER_ROW) {
+        rows.push(TIBETAN_ALPHABET.slice(i, i + LETTERS_PER_ROW));
+    }
+    return rows;
 }
 
-// Export for module usage (if needed)
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { TIBETAN_ALPHABET, TIBETAN_VOWELS, TIBETAN_NUMBERS };
+    module.exports = { TIBETAN_ALPHABET, TIBETAN_VOWELS, TIBETAN_NUMBERS, getLetterByOrder, getAlphabetRows };
 }

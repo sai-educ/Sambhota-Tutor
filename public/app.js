@@ -1,194 +1,95 @@
-// Sambhota Tutor - Main Application JavaScript
+// Sambhota Tutor - Learn page (alphabet chart, vowels, numbers)
 
-// DOM Ready
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', () => {
     initTabs();
-    initAlphabetGrid();
-    initVowelsGrid();
-    initNumbersGrid();
-    loadApiKey();
+    renderAlphabet();
+    renderVowels();
+    renderNumbers();
 });
 
-// Tab Navigation
-function initTabs() {
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
-
-    tabButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const tabId = button.dataset.tab;
-
-            // Update buttons
-            tabButtons.forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
-
-            // Update content
-            tabContents.forEach(content => {
-                content.classList.remove('active');
-                if (content.id === tabId) {
-                    content.classList.add('active');
-                }
-            });
-        });
-    });
+/** Create an element with an optional class and text content. */
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
 }
 
-// Populate Alphabet Grid
-function initAlphabetGrid() {
+function toneTag(tone) {
+    return el('span', `tone-tag tone-${tone}`, `${tone} tone`);
+}
+
+function initTabs() {
+    const buttons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-content');
+
+    const show = (tabId) => {
+        buttons.forEach(btn => {
+            const isActive = btn.dataset.tab === tabId;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', String(isActive));
+        });
+        panels.forEach(panel => panel.classList.toggle('active', panel.id === tabId));
+    };
+
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+        show(btn.dataset.tab);
+        history.replaceState(null, '', `#${btn.dataset.tab}`);
+    }));
+
+    const fromHash = window.location.hash.slice(1);
+    if ([...buttons].some(btn => btn.dataset.tab === fromHash)) show(fromHash);
+}
+
+function renderAlphabet() {
     const grid = document.getElementById('alphabet-grid');
     if (!grid || typeof TIBETAN_ALPHABET === 'undefined') return;
 
     TIBETAN_ALPHABET.forEach(item => {
-        const card = document.createElement('a');
+        const card = el('a', 'letter-card');
         card.href = `alphabet.html?letter=${item.order}`;
-        card.className = 'letter-card';
-        card.innerHTML = `
-            <span class="tibetan">${item.letter}</span>
-            <span class="romanization">${item.romanization}</span>
-        `;
+        card.setAttribute('aria-label', `${item.wylie}, ${item.tone} tone`);
+        card.append(
+            el('span', 'tibetan', item.letter),
+            el('span', 'romanization', item.wylie),
+            toneTag(item.tone)
+        );
         grid.appendChild(card);
     });
 }
 
-// Populate Vowels Grid
-function initVowelsGrid() {
+function renderVowels() {
     const grid = document.getElementById('vowels-grid');
     if (!grid || typeof TIBETAN_VOWELS === 'undefined') return;
 
     TIBETAN_VOWELS.forEach(vowel => {
-        const card = document.createElement('div');
-        card.className = 'vowel-card';
-        card.innerHTML = `
-            <span class="tibetan-vowel">ཀ${vowel.letter}</span>
-            <div class="romanization">${vowel.romanization}</div>
-            <div class="description">${vowel.description}</div>
-            <div style="margin-top: 0.5rem; color: var(--text-light); font-size: 0.9rem;">
-                Pronunciation: ${vowel.pronunciation}
-            </div>
-        `;
+        const card = el('div', 'vowel-card');
+        const name = el('div', 'vowel-name');
+        name.append(el('span', 'tibetan-inline', vowel.nameTibetan), ` (${vowel.name})`);
+
+        card.append(
+            el('span', 'tibetan-vowel', `${vowel.withA} · ཀ${vowel.sign}`),
+            el('div', 'romanization', `${vowel.wylie} · k${vowel.wylie}`),
+            name,
+            el('div', 'description', `Written ${vowel.position} the letter. Sounds like ${vowel.sound}.`)
+        );
         grid.appendChild(card);
     });
 }
 
-// Populate Numbers Grid
-function initNumbersGrid() {
+function renderNumbers() {
     const grid = document.getElementById('numbers-grid');
     if (!grid || typeof TIBETAN_NUMBERS === 'undefined') return;
 
     TIBETAN_NUMBERS.forEach(num => {
-        const card = document.createElement('div');
-        card.className = 'number-card';
-        card.innerHTML = `
-            <span class="tibetan-number">${num.number}</span>
-            <div class="value">${num.value}</div>
-            <div class="tibetan-word">${num.tibetanWord}</div>
-            <div class="pronunciation">${num.pronunciation}</div>
-        `;
+        const card = el('div', 'number-card');
+        card.append(
+            el('span', 'tibetan-number', num.numeral),
+            el('div', 'value', `${num.value} · ${num.english}`),
+            el('div', 'tibetan-word', num.word),
+            el('div', 'wylie', num.wylie),
+            el('div', 'pronunciation', `say "${num.phonetic}"`)
+        );
         grid.appendChild(card);
     });
-}
-
-// API Key Management
-function loadApiKey() {
-    const apiKeyInput = document.getElementById('api-key');
-    if (apiKeyInput) {
-        const savedKey = localStorage.getItem('gemini_api_key');
-        if (savedKey) {
-            apiKeyInput.value = savedKey;
-        }
-        apiKeyInput.addEventListener('change', () => {
-            localStorage.setItem('gemini_api_key', apiKeyInput.value);
-        });
-    }
-}
-
-function toggleSettings() {
-    const settings = document.getElementById('api-settings');
-    if (settings) {
-        settings.classList.toggle('show');
-    }
-}
-
-// Chat Functionality
-async function sendMessage() {
-    const input = document.getElementById('chat-input');
-    const messages = document.getElementById('chat-messages');
-    const apiKey = document.getElementById('api-key')?.value || localStorage.getItem('gemini_api_key');
-
-    if (!input || !messages) return;
-
-    const userMessage = input.value.trim();
-    if (!userMessage) return;
-
-    // Add user message
-    const userDiv = document.createElement('div');
-    userDiv.className = 'message user';
-    userDiv.textContent = userMessage;
-    messages.appendChild(userDiv);
-
-    // Clear input
-    input.value = '';
-
-    // Scroll to bottom
-    messages.scrollTop = messages.scrollHeight;
-
-    if (!apiKey) {
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'message assistant';
-        errorDiv.innerHTML = 'Please enter your Gemini API key in the settings above to use the AI tutor. You can get a free key from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a>.';
-        messages.appendChild(errorDiv);
-        messages.scrollTop = messages.scrollHeight;
-        return;
-    }
-
-    // Show loading
-    const loadingDiv = document.createElement('div');
-    loadingDiv.className = 'message assistant loading';
-    loadingDiv.textContent = 'Thinking';
-    messages.appendChild(loadingDiv);
-    messages.scrollTop = messages.scrollHeight;
-
-    try {
-        const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                message: userMessage,
-                apiKey: apiKey
-            })
-        });
-
-        const data = await response.json();
-
-        // Remove loading
-        loadingDiv.remove();
-
-        // Add response
-        const assistantDiv = document.createElement('div');
-        assistantDiv.className = 'message assistant';
-        assistantDiv.textContent = data.error || data.reply;
-        messages.appendChild(assistantDiv);
-    } catch (error) {
-        loadingDiv.remove();
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'message assistant';
-        errorDiv.textContent = 'Sorry, there was an error connecting to the AI service. Please check your API key and try again.';
-        messages.appendChild(errorDiv);
-    }
-
-    messages.scrollTop = messages.scrollHeight;
-}
-
-function handleKeyPress(event) {
-    if (event.key === 'Enter') {
-        sendMessage();
-    }
-}
-
-// Utility Functions
-function getLetterByOrder(order) {
-    if (typeof TIBETAN_ALPHABET === 'undefined') return null;
-    return TIBETAN_ALPHABET.find(item => item.order === order);
 }

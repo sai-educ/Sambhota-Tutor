@@ -37,7 +37,7 @@
             <div class="tibetan-subtitle">རིག་འཕྲུལ་སློབ་དཔོན།</div>
             <p style="margin-top: 1rem; color: var(--text-light); max-width: 600px; margin-left: auto; margin-right: auto;">
                 Ask questions about Tibetan script, pronunciation, vocabulary, and more.
-                Powered by Google Gemini AI (free).
+                Powered by Google Gemini, using your own free API key.
             </p>
         </section>
 
@@ -52,13 +52,21 @@
                 </p>
 
                 <div class="api-key-status" id="api-key-status">
-                    <div class="status-indicator not-configured">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="status-indicator not-configured" id="status-missing">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"></circle>
                             <line x1="12" y1="8" x2="12" y2="12"></line>
                             <line x1="12" y1="16" x2="12.01" y2="16"></line>
                         </svg>
-                        <span>API Key not configured</span>
+                        <span>API key not set up yet</span>
+                    </div>
+                    <div class="status-indicator configured" id="status-configured" hidden>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>API key saved in this browser</span>
+                        <button type="button" class="remove-key-btn" id="remove-key-btn">Remove</button>
                     </div>
                 </div>
 
@@ -77,12 +85,12 @@
                         <div class="step-number">2</div>
                         <div class="step-content">
                             <strong>Enter your API key below</strong>
-                            <p>Your key stays in your browser only. We never see or store it.</p>
+                            <p>Your key is saved only in this browser and is sent only to Google. Our server never sees it.</p>
                             <div class="api-input-group">
-                                <input type="password" id="api-key-input" placeholder="Paste your API key here (starts with AIza...)">
-                                <button onclick="saveApiKey()" class="btn btn-primary">Save Key</button>
+                                <input type="password" id="api-key-input" placeholder="Paste your API key here (starts with AIza...)" autocomplete="off" aria-label="Gemini API key">
+                                <button type="button" id="save-key-btn" class="btn btn-primary">Save Key</button>
                             </div>
-                            <div class="api-key-feedback" id="api-key-feedback"></div>
+                            <div class="api-key-feedback" id="api-key-feedback" aria-live="polite"></div>
                         </div>
                     </div>
                     <div class="step">
@@ -101,17 +109,17 @@
             <div class="chat-container">
                 <div class="chat-header">
                     <h3>Chat with AI Tutor</h3>
-                    <button onclick="clearChat()" class="clear-chat-btn" title="Clear conversation">
+                    <button type="button" id="clear-chat-btn" class="clear-chat-btn" title="Clear conversation" aria-label="Clear conversation">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"></polyline>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         </svg>
                     </button>
                 </div>
-                <div class="chat-messages" id="chat-messages">
-                    <div class="message assistant">
+                <div class="chat-messages" id="chat-messages" aria-live="polite">
+                    <div class="message assistant" id="welcome-message">
                         <div class="message-content">
-                            བཀྲ་ཤིས་བདེ་ལེགས། Hello! I'm your Tibetan script tutor. Ask me anything about:
+                            <span class="tibetan-inline">བཀྲ་ཤིས་བདེ་ལེགས།</span> (tashi delek) Hello! I'm your Tibetan script tutor. Ask me anything about:
                             <ul style="margin: 0.5rem 0 0 1.5rem;">
                                 <li>The Tibetan alphabet and pronunciation</li>
                                 <li>How to write specific letters</li>
@@ -122,8 +130,8 @@
                     </div>
                 </div>
                 <div class="chat-input-container" id="chat-input-container">
-                    <input type="text" id="chat-input" placeholder="Ask about Tibetan script..." onkeypress="handleKeyPress(event)" disabled>
-                    <button onclick="sendMessage()" id="send-btn" disabled>
+                    <input type="text" id="chat-input" placeholder="Ask about Tibetan script..." aria-label="Your question" disabled>
+                    <button type="button" id="send-btn" aria-label="Send" disabled>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="22" y1="2" x2="11" y2="13"></line>
                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -144,16 +152,16 @@
         <section class="examples-section">
             <h3>Try asking:</h3>
             <div class="example-questions">
-                <button class="example-btn" onclick="askExample('How do I pronounce the letter ཀ?')">
+                <button type="button" class="example-btn" data-question="How do I pronounce the letter ཀ?">
                     How do I pronounce ཀ?
                 </button>
-                <button class="example-btn" onclick="askExample('What is the difference between ཀ and ཁ?')">
+                <button type="button" class="example-btn" data-question="What is the difference between ཀ and ཁ?">
                     Difference between ཀ and ཁ?
                 </button>
-                <button class="example-btn" onclick="askExample('How do I say hello in Tibetan?')">
+                <button type="button" class="example-btn" data-question="How do I say hello in Tibetan?">
                     How to say hello?
                 </button>
-                <button class="example-btn" onclick="askExample('Who created the Tibetan script?')">
+                <button type="button" class="example-btn" data-question="Who created the Tibetan script?">
                     Who created Tibetan script?
                 </button>
             </div>
@@ -163,189 +171,11 @@
     <footer>
         <p>
             Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com" target="_blank">View on GitHub</a>
+            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
         </p>
     </footer>
 
-    <script src="data.js"></script>
-    <script>
-        // Check API key on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            checkApiKey();
-        });
-
-        function checkApiKey() {
-            const apiKey = localStorage.getItem('gemini_api_key');
-            const statusEl = document.getElementById('api-key-status');
-            const chatInput = document.getElementById('chat-input');
-            const sendBtn = document.getElementById('send-btn');
-            const notice = document.getElementById('chat-disabled-notice');
-            const keyInput = document.getElementById('api-key-input');
-
-            if (apiKey && apiKey.length > 10) {
-                statusEl.innerHTML = `
-                    <div class="status-indicator configured">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                        <span>API Key configured</span>
-                        <button onclick="removeApiKey()" class="remove-key-btn">Remove</button>
-                    </div>
-                `;
-                chatInput.disabled = false;
-                sendBtn.disabled = false;
-                notice.style.display = 'none';
-                keyInput.value = '••••••••••••••••';
-                keyInput.disabled = true;
-            } else {
-                statusEl.innerHTML = `
-                    <div class="status-indicator not-configured">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="8" x2="12" y2="12"></line>
-                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
-                        <span>API Key not configured</span>
-                    </div>
-                `;
-                chatInput.disabled = true;
-                sendBtn.disabled = true;
-                notice.style.display = 'flex';
-                keyInput.disabled = false;
-                keyInput.value = '';
-            }
-        }
-
-        function saveApiKey() {
-            const keyInput = document.getElementById('api-key-input');
-            const feedback = document.getElementById('api-key-feedback');
-            const key = keyInput.value.trim();
-
-            if (!key) {
-                feedback.innerHTML = '<span class="error">Please enter an API key</span>';
-                return;
-            }
-
-            if (!key.startsWith('AIza')) {
-                feedback.innerHTML = '<span class="error">API key should start with "AIza..."</span>';
-                return;
-            }
-
-            localStorage.setItem('gemini_api_key', key);
-            feedback.innerHTML = '<span class="success">API key saved successfully!</span>';
-            checkApiKey();
-
-            setTimeout(() => {
-                feedback.innerHTML = '';
-            }, 3000);
-        }
-
-        function removeApiKey() {
-            if (confirm('Remove your API key?')) {
-                localStorage.removeItem('gemini_api_key');
-                checkApiKey();
-            }
-        }
-
-        async function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const messages = document.getElementById('chat-messages');
-            const apiKey = localStorage.getItem('gemini_api_key');
-
-            if (!input || !messages) return;
-
-            const userMessage = input.value.trim();
-            if (!userMessage) return;
-
-            // Add user message
-            const userDiv = document.createElement('div');
-            userDiv.className = 'message user';
-            userDiv.innerHTML = `<div class="message-content">${escapeHtml(userMessage)}</div>`;
-            messages.appendChild(userDiv);
-
-            // Clear input
-            input.value = '';
-            messages.scrollTop = messages.scrollHeight;
-
-            // Show loading
-            const loadingDiv = document.createElement('div');
-            loadingDiv.className = 'message assistant';
-            loadingDiv.innerHTML = '<div class="message-content loading-dots">Thinking</div>';
-            messages.appendChild(loadingDiv);
-            messages.scrollTop = messages.scrollHeight;
-
-            try {
-                const response = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: userMessage, apiKey: apiKey })
-                });
-
-                const data = await response.json();
-                loadingDiv.remove();
-
-                const assistantDiv = document.createElement('div');
-                assistantDiv.className = 'message assistant';
-                assistantDiv.innerHTML = `<div class="message-content">${formatResponse(data.error || data.reply)}</div>`;
-                messages.appendChild(assistantDiv);
-            } catch (error) {
-                loadingDiv.remove();
-                const errorDiv = document.createElement('div');
-                errorDiv.className = 'message assistant';
-                errorDiv.innerHTML = '<div class="message-content error">Sorry, there was an error. Please check your API key and try again.</div>';
-                messages.appendChild(errorDiv);
-            }
-
-            messages.scrollTop = messages.scrollHeight;
-        }
-
-        function handleKeyPress(event) {
-            if (event.key === 'Enter') {
-                sendMessage();
-            }
-        }
-
-        function askExample(question) {
-            const input = document.getElementById('chat-input');
-            if (input && !input.disabled) {
-                input.value = question;
-                sendMessage();
-            } else {
-                alert('Please configure your API key first');
-            }
-        }
-
-        function clearChat() {
-            const messages = document.getElementById('chat-messages');
-            messages.innerHTML = `
-                <div class="message assistant">
-                    <div class="message-content">
-                        བཀྲ་ཤིས་བདེ་ལེགས། Hello! I'm your Tibetan script tutor. Ask me anything about:
-                        <ul style="margin: 0.5rem 0 0 1.5rem;">
-                            <li>The Tibetan alphabet and pronunciation</li>
-                            <li>How to write specific letters</li>
-                            <li>Vocabulary and common words</li>
-                            <li>The history of Tibetan script</li>
-                        </ul>
-                    </div>
-                </div>
-            `;
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function formatResponse(text) {
-            // Basic formatting: convert newlines to <br> and handle lists
-            return text
-                .replace(/\n/g, '<br>')
-                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em>$1</em>');
-        }
-    </script>
+    <script src="gemini.js"></script>
+    <script src="tutor.js"></script>
 </body>
 </html>

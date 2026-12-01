@@ -46,38 +46,35 @@
         <p class="progress-text" id="progress-text">Letter 1 of 30</p>
 
         <section class="letter-detail animate-in" id="letter-detail">
-            <!-- Content populated by JavaScript -->
             <div class="letter-display">
-                <span class="main-letter" id="main-letter">ཀ</span>
+                <span class="main-letter" id="main-letter" lang="bo">ཀ</span>
                 <div class="romanization" id="romanization">ka</div>
+                <span class="tone-tag tone-high" id="tone">high tone</span>
             </div>
 
             <div class="letter-info">
                 <div class="info-item">
-                    <h3>Pronunciation</h3>
-                    <p id="pronunciation">ka (like "car")</p>
+                    <h3>How it sounds</h3>
+                    <p id="sound">k as in "skin" (no puff of air)</p>
                 </div>
-                <div class="info-item">
-                    <h3>Category</h3>
-                    <p id="category">Consonant</p>
-                </div>
-                <div class="info-item">
-                    <h3>Example Word</h3>
-                    <p class="tibetan-example" id="example">ཀ་བ (ka-ba) = pillar</p>
+                <div class="info-item example-word">
+                    <h3>Example word</h3>
+                    <span class="tibetan-example" id="example-tibetan" lang="bo">ཀ་བ</span>
+                    <p class="example-meta" id="example-meta">ka ba · say "kawa" · pillar</p>
+                    <p class="example-note" id="example-note" hidden></p>
                 </div>
             </div>
 
-            <!-- Vowel Combinations -->
             <div class="info-item" style="margin-top: 1.5rem;">
-                <h3>With Vowels</h3>
-                <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1rem;" id="vowel-combinations">
-                    <!-- Populated by JavaScript -->
-                </div>
+                <h3>With vowels</h3>
+                <div class="vowel-combos" id="vowel-combinations"></div>
             </div>
 
-            <nav class="letter-nav">
+            <a href="practice.html" class="btn btn-primary practice-link" id="practice-link">Practice tracing this letter</a>
+
+            <nav class="letter-nav" aria-label="Letter navigation">
                 <a href="#" id="prev-letter" class="disabled">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M15 18l-6-6 6-6"/>
                     </svg>
                     <span>Previous</span>
@@ -86,7 +83,7 @@
                 <a href="#" id="next-letter">
                     <span class="nav-letter" id="next-letter-display"></span>
                     <span>Next</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M9 18l6-6-6-6"/>
                     </svg>
                 </a>
@@ -97,67 +94,11 @@
     <footer>
         <p>
             Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com" target="_blank">View on GitHub</a>
+            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
         </p>
     </footer>
 
     <script src="data.js"></script>
-    <script>
-        // Get letter order from URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const letterOrder = parseInt(urlParams.get('letter')) || 1;
-
-        // Find the letter
-        const letter = TIBETAN_ALPHABET.find(l => l.order === letterOrder);
-
-        if (letter) {
-            // Update display
-            document.getElementById('main-letter').textContent = letter.letter;
-            document.getElementById('romanization').textContent = letter.romanization;
-            document.getElementById('pronunciation').textContent = letter.pronunciation;
-            document.getElementById('category').textContent = letter.category.charAt(0).toUpperCase() + letter.category.slice(1);
-            document.getElementById('example').textContent = letter.example;
-            document.title = `${letter.letter} (${letter.romanization}) - Sambhota Tutor`;
-
-            // Update progress
-            const progress = (letterOrder / 30) * 100;
-            document.getElementById('progress-bar').style.width = `${progress}%`;
-            document.getElementById('progress-text').textContent = `Letter ${letterOrder} of 30`;
-
-            // Show vowel combinations
-            const vowelCombinations = document.getElementById('vowel-combinations');
-            TIBETAN_VOWELS.forEach(vowel => {
-                const combo = document.createElement('div');
-                combo.style.textAlign = 'center';
-                combo.innerHTML = `
-                    <span style="font-family: var(--tibetan-font); font-size: 2rem; color: var(--primary-color);">${letter.letter}${vowel.letter}</span>
-                    <div style="font-size: 0.9rem; color: var(--text-light);">${letter.romanization.slice(0, -1)}${vowel.romanization}</div>
-                `;
-                vowelCombinations.appendChild(combo);
-            });
-
-            // Navigation
-            const prevLetter = TIBETAN_ALPHABET.find(l => l.order === letterOrder - 1);
-            const nextLetter = TIBETAN_ALPHABET.find(l => l.order === letterOrder + 1);
-
-            const prevLink = document.getElementById('prev-letter');
-            const nextLink = document.getElementById('next-letter');
-            const prevDisplay = document.getElementById('prev-letter-display');
-            const nextDisplay = document.getElementById('next-letter-display');
-
-            if (prevLetter) {
-                prevLink.href = `alphabet.html?letter=${prevLetter.order}`;
-                prevLink.classList.remove('disabled');
-                prevDisplay.textContent = prevLetter.letter;
-            }
-
-            if (nextLetter) {
-                nextLink.href = `alphabet.html?letter=${nextLetter.order}`;
-                nextDisplay.textContent = nextLetter.letter;
-            } else {
-                nextLink.classList.add('disabled');
-            }
-        }
-    </script>
+    <script src="letter.js"></script>
 </body>
 </html>

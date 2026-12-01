@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>From STEM Classrooms to Sleeping Languages: Sambhota Tutor, an Open, AI-Assisted Tutor for Tibetan Script Literacy</title>
+<meta name="author" content="Sai Gattupalli; Rinchen Khar">
+<meta name="description" content="Working paper describing Sambhota Tutor, an open-source AI-assisted tutor for Tibetan script literacy, and how its design extends to endangered and sleeping languages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Tibetan:wght@400;700&display=block">
+<style>
+    @page { size: Letter; margin: 0.9in 0.95in 0.85in; }
+
+    :root {
+        --brown: #8B4513;
+        --brown-dark: #5D2E0C;
+        --ink: #1d1d1f;
+        --muted: #555;
+        --rule: #d9cfc4;
+        --tib: 'Noto Serif Tibetan', 'Kailasa', serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: 'STIX Two Text', 'Times New Roman', serif;
+        font-size: 10.8pt;
+        line-height: 1.42;
+        color: var(--ink);
+        text-align: justify;
+        hyphens: auto;
+    }
+
+    .tib { font-family: var(--tib); font-size: 1.08em; line-height: 1; }
+    /* Inline Tibetan: a box just tall enough for vowel marks, so lines stay evenly spaced
+       and stacked marks never spill across a page break. */
+    p .tib, li .tib, figcaption .tib, .sub .tib { display: inline-block; line-height: 1.05; padding-top: 0.2em; vertical-align: baseline; }
+
+    /* ---------- Title block ---------- */
+    .series {
+        font-family: 'Inter', sans-serif;
+        font-size: 8pt;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--brown);
+        border-bottom: 1.5px solid var(--brown);
+        padding-bottom: 4pt;
+        display: flex;
+        justify-content: space-between;
+    }
+    h1 {
+        font-size: 18.5pt;
+        line-height: 1.2;
+        margin: 16pt 0 10pt;
+        text-align: left;
+        font-weight: 700;
+    }
+    .authors { font-size: 11.5pt; margin: 0 0 3pt; text-align: left; }
+    .affiliations { font-size: 9pt; color: var(--muted); text-align: left; margin: 0; }
+    .correspondence { font-size: 9pt; color: var(--muted); text-align: left; margin: 2pt 0 0; }
+    .title-tib { font-family: var(--tib); color: var(--brown); font-size: 13pt; margin: 0 0 8pt; text-align: left; }
+
+    /* ---------- Abstract ---------- */
+    .abstract {
+        margin: 14pt 0 6pt;
+        padding: 10pt 12pt 8pt;
+        background: #fbf7f2;
+        border-left: 3px solid var(--brown);
+    }
+    .abstract h2 { margin-top: 0; }
+    .abstract p { margin: 6pt 0 0; }
+    .keywords { font-size: 9.5pt; }
+    .keywords strong { font-variant: small-caps; letter-spacing: 0.03em; }
+
+    /* ---------- Headings ---------- */
+    h2 {
+        font-family: 'Inter', sans-serif;
+        font-size: 11.5pt;
+        font-weight: 700;
+        color: var(--brown-dark);
+        margin: 16pt 0 5pt;
+        text-align: left;
+        break-after: avoid;
+    }
+    h3 {
+        font-size: 10.8pt;
+        font-style: italic;
+        font-weight: 700;
+        margin: 10pt 0 3pt;
+        text-align: left;
+        break-after: avoid;
+    }
+    p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+    ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+    li { margin-bottom: 2pt; }
+
+    /* ---------- Figures and tables ---------- */
+    figure { margin: 10pt 0; break-inside: avoid; text-align: center; }
+    figure img { max-width: 100%; border: 0.75px solid var(--rule); border-radius: 4px; }
+    figure svg { width: 100%; height: auto; display: block; }
+    figcaption {
+        font-size: 9pt;
+        line-height: 1.35;
+        text-align: left;
+        color: #333;
+        margin-top: 5pt;
+    }
+    figcaption b { color: var(--brown-dark); }
+    .fig-row { display: flex; gap: 10pt; align-items: flex-start; }
+    .fig-row > div { flex: 1; }
+    .sub { font-size: 8.5pt; color: var(--muted); margin-top: 2pt; text-align: center; }
+
+    table { border-collapse: collapse; width: 100%; font-size: 9.2pt; break-inside: avoid; }
+    caption { caption-side: top; text-align: left; font-size: 9pt; margin-bottom: 4pt; color: #333; }
+    caption b { color: var(--brown-dark); }
+    th, td { padding: 3pt 6pt; vertical-align: top; text-align: left; }
+    thead th { border-top: 1.2px solid #333; border-bottom: 0.8px solid #333; font-weight: 700; }
+    tbody tr:last-child td { border-bottom: 1.2px solid #333; }
+    .table-wrap { margin: 10pt 0; break-inside: avoid; }
+
+    table.chart { width: 70%; margin: 0 auto; font-size: 9pt; }
+    table.chart td { text-align: left; padding: 0 8pt; border: 0.6px solid #e3d9ce; white-space: nowrap; }
+    table.chart .tib { display: inline-block; width: 24pt; font-size: 13pt; line-height: 1.4; color: var(--brown); vertical-align: middle; }
+    table.chart .wy { font-style: italic; margin-right: 4pt; vertical-align: middle; }
+    table.chart .tone { vertical-align: middle; }
+    table.chart .tone { font-family: 'Inter', sans-serif; font-size: 6.5pt; font-weight: 700; padding: 0 3pt; border-radius: 6px; }
+    table.chart .tone.high { background: #FCE8E6; color: #9B2C2C; }
+    table.chart .tone.low { background: #E6EEF7; color: #2C4A6B; }
+
+    .eq {
+        margin: 6pt 0 8pt;
+        text-align: center;
+        font-size: 10.8pt;
+    }
+    .eq .frac { display: inline-block; vertical-align: middle; text-align: center; margin: 0 3pt; }
+    .eq .frac span { display: block; padding: 0 3pt; }
+    .eq .frac span + span { border-top: 0.8px solid #000; }
+
+    code { font-family: 'SF Mono', Menlo, monospace; font-size: 8.6pt; background: #f4efe9; padding: 0 2pt; border-radius: 2px; }
+
+    .todo {
+        background: #fff1a8;
+        color: #6b5200;
+        font-family: 'Inter', sans-serif;
+        font-size: 8.2pt;
+        padding: 0 3pt;
+        border-radius: 2px;
+        white-space: nowrap;
+    }
+
+    .references p {
+        overflow-wrap: anywhere;
+        padding-left: 18pt;
+        text-indent: -18pt;
+        font-size: 9.2pt;
+        line-height: 1.35;
+        margin-bottom: 4pt;
+        text-align: left;
+    }
+    .availability { font-size: 9.6pt; }
+    a { color: #1f4e99; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="series"><span>Working Paper</span><span>December 2026</span></div>
+
+<h1>From STEM Classrooms to Sleeping Languages: Sambhota Tutor, an Open, AI-Assisted Tutor for Tibetan Script Literacy</h1>
+<p class="title-tib" lang="bo">སློབ་དཔོན་སམ་བྷོ་ཊ།</p>
+
+<p class="authors">Sai Gattupalli<sup>1</sup> and Rinchen Khar<sup>2</sup></p>
+<p class="affiliations"><sup>1</sup> Society &amp; AI Research Group &nbsp;·&nbsp; sai@societyandai.org</p>
+<p class="affiliations"><sup>2</sup> University of Massachusetts Amherst, Amherst, MA, USA &nbsp;·&nbsp; rrenqingka@educ.umass.edu</p>
+
+<!-- ===================================================================== -->
+<section class="abstract">
+<h2>Abstract</h2>
+
+<figure id="visual-abstract" aria-label="Visual abstract">
+<svg viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="va-title">
+    <title id="va-title">Visual abstract: from AI in mathematics and science education, to languages at risk, to the Sambhota Tutor design</title>
+    <defs>
+        <marker id="va-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8B4513"/>
+        </marker>
+    </defs>
+    <style>
+        .va-sans { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; }
+        .va-tib { font-family: 'Noto Serif Tibetan', Kailasa, serif; }
+        .va-h { font-size: 23px; font-weight: 700; fill: #2C1810; }
+        .va-sub { font-size: 17px; font-weight: 500; fill: #8B4513; }
+        .va-body { font-size: 15.5px; fill: #3b2a20; }
+        .va-small { font-size: 14px; fill: #6B5344; }
+        .va-card-title { font-size: 17.5px; font-weight: 700; fill: #8B4513; }
+    </style>
+
+    <rect x="1" y="1" width="1198" height="718" rx="22" fill="#FFFBF5" stroke="#E8DDD4" stroke-width="2"/>
+    <text x="40" y="52" class="va-sans" font-size="27" font-weight="700" fill="#8B4513">Sambhota Tutor
+        <tspan font-weight="500" fill="#5D2E0C" font-size="21">  ·  AI-assisted script literacy, from STEM classrooms to sleeping languages</tspan></text>
+
+    <!-- Column 1 -->
+    <rect x="30" y="80" width="340" height="510" rx="18" fill="#FFFFFF" stroke="#E8DDD4" stroke-width="2"/>
+    <circle cx="62" cy="116" r="16" fill="#8B4513"/>
+    <text x="62" y="122" text-anchor="middle" class="va-sans" font-size="17" font-weight="700" fill="#fff">1</text>
+    <text x="88" y="124" class="va-sans va-h">Where we start</text>
+    <text x="56" y="162" class="va-sans va-sub">Our AI-in-education work</text>
+
+    <g class="va-sans">
+        <rect x="56" y="176" width="288" height="46" rx="23" fill="#F5EDE4"/>
+        <circle cx="82" cy="199" r="15" fill="#8B4513"/>
+        <text x="82" y="206" text-anchor="middle" font-family="'STIX Two Text', serif" font-size="20" font-style="italic" fill="#fff">π</text>
+        <text x="108" y="205" font-size="16.5" font-weight="600" fill="#2C1810">Mathematics education</text>
+
+        <rect x="56" y="230" width="288" height="46" rx="23" fill="#F5EDE4"/>
+        <circle cx="82" cy="253" r="15" fill="#8B4513"/>
+        <ellipse cx="82" cy="253" rx="10" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/>
+        <ellipse cx="82" cy="253" rx="10" ry="4" fill="none" stroke="#fff" stroke-width="1.5" transform="rotate(60 82 253)"/>
+        <ellipse cx="82" cy="253" rx="10" ry="4" fill="none" stroke="#fff" stroke-width="1.5" transform="rotate(-60 82 253)"/>
+        <circle cx="82" cy="253" r="2" fill="#fff"/>
+        <text x="108" y="259" font-size="16.5" font-weight="600" fill="#2C1810">Science education</text>
+
+        <rect x="56" y="284" width="288" height="46" rx="23" fill="#F5EDE4"/>
+        <circle cx="82" cy="307" r="15" fill="#8B4513"/>
+        <rect x="72" y="298" width="20" height="13" rx="1.5" fill="none" stroke="#fff" stroke-width="1.7"/>
+        <line x1="82" y1="311" x2="82" y2="317" stroke="#fff" stroke-width="1.7"/>
+        <line x1="76" y1="304" x2="87" y2="304" stroke="#fff" stroke-width="1.3"/>
+        <text x="108" y="313" font-size="16.5" font-weight="600" fill="#2C1810">Teaching effectiveness</text>
+
+        <rect x="56" y="338" width="288" height="46" rx="23" fill="#F5EDE4"/>
+        <circle cx="82" cy="361" r="15" fill="#8B4513"/>
+        <ellipse cx="79" cy="367" rx="5" ry="3.8" fill="#fff" transform="rotate(-20 79 367)"/>
+        <line x1="83.5" y1="366" x2="83.5" y2="351" stroke="#fff" stroke-width="1.8"/>
+        <path d="M83.5 351 q 7 2.5 7.5 9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <text font-size="15" font-weight="600" fill="#2C1810">
+            <tspan x="108" y="357">Computational</tspan>
+            <tspan x="108" y="375">ethnomusicology</tspan>
+        </text>
+    </g>
+
+    <text x="56" y="416" class="va-sans" font-size="16" font-weight="700" fill="#2C1810">What carries over</text>
+    <text class="va-sans va-body">
+        <tspan x="56" y="442">• immediate, specific feedback</tspan>
+        <tspan x="56" y="466">• tools teachers can inspect and adapt</tspan>
+        <tspan x="56" y="490">• AI that supports teachers,</tspan>
+        <tspan x="70" y="512">not replaces them</tspan>
+    </text>
+    <rect x="56" y="528" width="288" height="44" rx="10" fill="#8B4513"/>
+    <text x="200" y="556" text-anchor="middle" class="va-sans" font-size="16.5" font-weight="700" fill="#fff">Can AI help teach languages?</text>
+
+    <line x1="372" y1="335" x2="396" y2="335" stroke="#8B4513" stroke-width="4" marker-end="url(#va-arrow)"/>
+
+    <!-- Column 2 -->
+    <rect x="400" y="80" width="390" height="510" rx="18" fill="#FFFFFF" stroke="#E8DDD4" stroke-width="2"/>
+    <circle cx="432" cy="116" r="16" fill="#8B4513"/>
+    <text x="432" y="122" text-anchor="middle" class="va-sans" font-size="17" font-weight="700" fill="#fff">2</text>
+    <text x="458" y="124" class="va-sans va-h">The challenge</text>
+    <text x="426" y="162" class="va-sans va-sub">Languages at risk</text>
+
+    <text x="426" y="190" class="va-sans va-small">Language vitality</text>
+    <g>
+        <rect x="426" y="198" width="85" height="34" rx="6" fill="#6BAF7A"/>
+        <rect x="510" y="198" width="85" height="34" fill="#E3C04B"/>
+        <rect x="594" y="198" width="85" height="34" fill="#E08A3C"/>
+        <rect x="678" y="198" width="86" height="34" rx="6" fill="#5B5FA8"/>
+        <rect x="678" y="198" width="10" height="34" fill="#5B5FA8"/>
+        <circle cx="721" cy="215" r="10" fill="#fff"/>
+        <circle cx="726" cy="211" r="9" fill="#5B5FA8"/>
+    </g>
+    <text class="va-sans" font-size="13.5" fill="#3b2a20" text-anchor="middle">
+        <tspan x="468" y="252">Safe</tspan>
+        <tspan x="552" y="252">Vulnerable</tspan>
+        <tspan x="636" y="252">Endangered</tspan>
+        <tspan x="721" y="252" font-weight="700" fill="#3b3f8f">Sleeping</tspan>
+    </text>
+
+    <rect x="426" y="268" width="338" height="112" rx="10" fill="#EEF0FA" stroke="#5B5FA8" stroke-width="1.5"/>
+    <text x="442" y="296" class="va-sans" font-size="16.5" font-weight="700" fill="#2E3170">A sleeping language</text>
+    <text class="va-sans" font-size="15" fill="#2E3170">
+        <tspan x="442" y="321">has no first-language speakers today,</tspan>
+        <tspan x="442" y="344">but lives on in records and in its</tspan>
+        <tspan x="442" y="367">community, and can be awakened.</tspan>
+    </text>
+
+    <text class="va-sans" font-size="15.5" font-style="italic" fill="#5D2E0C">
+        <tspan x="426" y="410">For sleeping languages, the script and</tspan>
+        <tspan x="426" y="433">its written records are the way back.</tspan>
+    </text>
+
+    <rect x="426" y="452" width="338" height="118" rx="10" fill="#FFF3E6" stroke="#D4A574" stroke-width="1.5"/>
+    <text x="442" y="478" class="va-sans" font-size="16.5" font-weight="700" fill="#2C1810">First case: Tibetan script</text>
+    <text x="442" y="540" class="va-tib" font-size="36" fill="#8B4513">ཀ ཁ ག ང</text>
+    <text class="va-sans" font-size="13.5" fill="#3b2a20">
+        <tspan x="590" y="500">a living language whose</tspan>
+        <tspan x="590" y="520">script literacy is under</tspan>
+        <tspan x="590" y="540">pressure in diaspora,</tspan>
+        <tspan x="590" y="560">and a demanding script</tspan>
+    </text>
+
+    <line x1="792" y1="335" x2="816" y2="335" stroke="#8B4513" stroke-width="4" marker-end="url(#va-arrow)"/>
+
+    <!-- Column 3 -->
+    <rect x="820" y="80" width="350" height="510" rx="18" fill="#FFFFFF" stroke="#E8DDD4" stroke-width="2"/>
+    <circle cx="852" cy="116" r="16" fill="#8B4513"/>
+    <text x="852" y="122" text-anchor="middle" class="va-sans" font-size="17" font-weight="700" fill="#fff">3</text>
+    <text x="878" y="124" class="va-sans va-h">What we built</text>
+    <text x="846" y="162" class="va-sans va-sub">Sambhota Tutor (open source)</text>
+
+    <!-- Learn -->
+    <rect x="846" y="178" width="298" height="118" rx="10" fill="#FFF8F0" stroke="#E8DDD4" stroke-width="1.5"/>
+    <text x="862" y="204" class="va-sans va-card-title">Learn</text>
+    <g class="va-tib" font-size="30" fill="#8B4513" text-anchor="middle">
+        <text x="878" y="256">ཀ</text><text x="918" y="256">ཁ</text><text x="958" y="256">ག</text><text x="998" y="256">ང</text>
+    </g>
+    <g class="va-sans" font-size="12.5" font-style="italic" fill="#6B5344" text-anchor="middle">
+        <text x="878" y="282">ka</text><text x="918" y="282">kha</text><text x="958" y="282">ga</text><text x="998" y="282">nga</text>
+    </g>
+    <text class="va-sans" font-size="13.5" fill="#3b2a20">
+        <tspan x="1030" y="230">Wylie spelling</tspan>
+        <tspan x="1030" y="252">high/low tone</tspan>
+        <tspan x="1030" y="274">example words</tspan>
+    </text>
+
+    <!-- Trace -->
+    <rect x="846" y="306" width="298" height="140" rx="10" fill="#FFF8F0" stroke="#E8DDD4" stroke-width="1.5"/>
+    <text x="862" y="332" class="va-sans va-card-title">Trace</text>
+    <line x1="868" y1="348" x2="1012" y2="348" stroke="#E2D3C5" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <line x1="868" y1="430" x2="1012" y2="430" stroke="#E2D3C5" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <text id="va-trace-glyph" x="914" y="396" class="va-tib" font-size="70" font-weight="700" fill="rgba(139,69,19,0.18)" stroke="rgba(139,69,19,0.6)" stroke-width="1" stroke-dasharray="3 2.5">ཀ</text>
+    <path id="va-ink-good" d="M916 352 L960 352" stroke="#16A34A" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path id="va-ink-bad" d="M974 402 q 8 -9 16 0 t 16 0" stroke="#DC2626" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <text class="va-sans" font-size="13.5" fill="#3b2a20">
+        <tspan x="1030" y="360">real letter from</tspan>
+        <tspan x="1030" y="381">an open font</tspan>
+        <tspan x="1030" y="406" fill="#16A34A" font-weight="600">green = on it</tspan>
+        <tspan x="1030" y="427" fill="#DC2626" font-weight="600">red = off it</tspan>
+    </text>
+
+    <!-- Ask -->
+    <rect x="846" y="456" width="298" height="114" rx="10" fill="#FFF8F0" stroke="#E8DDD4" stroke-width="1.5"/>
+    <text x="862" y="482" class="va-sans va-card-title">Ask <tspan font-weight="500" font-size="14" fill="#6B5344">(optional AI tutor)</tspan></text>
+    <rect x="960" y="494" width="170" height="30" rx="13" fill="#8B4513"/>
+    <text x="1045" y="514" text-anchor="middle" class="va-sans" font-size="13.5" fill="#fff">What does <tspan class="va-tib" font-size="15">ཆུ</tspan> mean?</text>
+    <rect x="860" y="532" width="200" height="30" rx="13" fill="#F1E6DA"/>
+    <text x="960" y="552" text-anchor="middle" class="va-sans" font-size="13.5" fill="#2C1810"><tspan class="va-tib" font-size="15">ཆུ</tspan> (chu) means water.</text>
+
+    <!-- Bottom band -->
+    <rect x="30" y="608" width="1140" height="94" rx="16" fill="#8B4513"/>
+    <text class="va-sans" fill="#fff">
+        <tspan x="58" y="640" font-size="18.5" font-weight="700">Open, checked and private by design</tspan>
+        <tspan x="58" y="665" font-size="15">MIT-licensed open source on free services  ·  the learner's AI key never reaches our server</tspan>
+        <tspan x="58" y="688" font-size="15">automated linguistic tests check every letter, vowel and numeral</tspan>
+    </text>
+    <rect x="808" y="622" width="346" height="66" rx="12" fill="#5B5FA8"/>
+    <text class="va-sans" fill="#fff" text-anchor="middle">
+        <tspan x="981" y="650" font-size="17" font-weight="700">Next: sleeping languages</tspan>
+        <tspan x="981" y="674" font-size="14">swap in their letters, words and font</tspan>
+    </text>
+</svg>
+<figcaption><b>Figure 1.</b> Visual abstract. Lessons from our work on AI in mathematics education, science education, teaching and computational ethnomusicology (1) are carried to languages at risk, where script literacy is central to keeping or awakening a language (2). Sambhota Tutor (3) is built first for Tibetan and designed so communities can adapt it to other scripts, including those of sleeping languages.</figcaption>
+</figure>
+
+<p>Our prior work has applied artificial intelligence (AI) to mathematics education and the teachers who support it, to science education, and most recently to computational ethnomusicology, using generative AI to reconstruct Indic devotional music whose original melodies survive only as text. In this working paper we ask whether the same approach can help people learn languages, and in particular languages whose transmission is at risk. Language vitality runs along a continuum from safe, through vulnerable and endangered, to <em>sleeping</em>: a sleeping language has no first-language speakers today but lives on in records and in its community, which may work to awaken it. For such languages, the written record and the script that carries it are often the main path back. We present Sambhota Tutor, an open-source web tutor for learning a writing system, built first for the Tibetan script and run entirely on free services. Tibetan is a living language with millions of speakers, but literacy in its script is under pressure in diaspora communities, and its stacked, tonal script makes it a demanding first case. The tutor has three parts: <em>Learn</em>, a traditional ka-kha chart with Wylie transliteration, tone class and checked example words; <em>Trace</em>, which uses letter shapes from an open Unicode font as tracing guides and scores each attempt for coverage and accuracy; and <em>Ask</em>, an optional AI tutor that runs in the learner's browser with the learner's own key and is instructed to admit uncertainty. Automated tests check the linguistic data. We describe the design, what transfers to sleeping languages and what must change, and the ethical limits of AI in this setting. Evaluation with learners is future work.</p>
+
+<p class="keywords"><strong>Keywords:</strong> language revitalization; sleeping languages; endangered languages; Tibetan script; AI in education; intelligent tutoring; handwriting practice; open educational resources</p>
+</section>
+
+<!-- ===================================================================== -->
+<h2>1. Introduction</h2>
+
+<h3>1.1 From mathematics, science and music to languages</h3>
+<p>Our earlier work has applied AI to learning and teaching. In mathematics education, we asked pre-service teachers to compare hints written by experienced educators for an online mathematics tutor with hints generated by a large language model; they valued the step-by-step guidance of the generated hints but still preferred the visuals in human-created ones, and we argued that such hints could save teachers time provided that teachers review them, whatever their source (Gattupalli et al., 2023). In science education, we showed how physics educators can use iterative prompting of generative AI to build interactive simulations of phenomena such as gravitational waves and black holes without prior programming experience (Gattupalli &amp; Chakravarty, 2025). Most recently, in computational ethnomusicology, we built an open, human-in-the-loop pipeline that uses text-to-music systems to reconstruct Indic musical heritage as contemporary electronic music (Gattupalli et al., 2026, forthcoming). Its anchor case was &ldquo;Paluke Bangaramayena,&rdquo; a 17th-century Telugu devotional song by Bhadrachala Ramadasu whose words survive but whose original melodies are lost. Professional Carnatic music educators found the Telugu pronunciation clear enough for trained listeners to recognize the songs, while noting that no system reproduced <em>gamaka</em>, the ornamentation at the heart of Carnatic style. That project was our first step from STEM toward cultural heritage. It taught us that when a tradition survives mainly in writing, the task shifts from preservation to reconstruction, and that generative AI helps only inside a process in which people who know the tradition check what it produces. Across that work a few lessons recur. Learners benefit from immediate, specific feedback. Teachers and communities need tools they can inspect and adapt. And technology works best as a support for skilled human teaching, not a replacement for it. One-to-one tutoring remains one of the most effective forms of instruction (Bloom, 1984), well-designed tutoring systems can approach its effects (VanLehn, 2011), and large language models (LLMs) make some kinds of individual explanation cheaper to provide (Kasneci et al., 2023).</p>
+<p>In this paper we turn the same lens on language. Can the approaches that support a student working through a mathematics problem also support a learner meeting an unfamiliar writing system? And can they serve communities for whom learning a language is not only a personal goal but an act of cultural continuity?</p>
+
+<h3>1.2 Languages at risk, and sleeping languages</h3>
+<p>Krauss (1992) warned that a large share of the world's languages were no longer being learned by children and could be lost within the century. UNESCO's framework describes the transmission of a language between generations on a scale running from safe, through vulnerable and several degrees of endangerment, to extinct (UNESCO Ad Hoc Expert Group on Endangered Languages, 2003; Moseley, 2010). Many communities and linguists prefer the word <em>sleeping</em> (or dormant) to "extinct" or "dead" for a language that has no remaining first-language speakers, because the language still belongs to a living people and can be awakened (Hinton, 2001; Leonard, 2008).</p>
+<p>Awakening a sleeping language often depends on writing. Leonard (2008) describes Myaamia (Miami), which went without fluent speakers for decades and is again being learned and used, largely through work with historical documentation. Amery (2000) documents the reclamation of Kaurna in South Australia from nineteenth-century written records, and Zuckermann and Walsh (2011) draw lessons from the revival of Hebrew for the reclamation of Aboriginal languages. In each case, the ability to read the surviving record is part of the way back to the language. Script literacy therefore sits near the center of revitalization rather than at its edge, and it is the part of language learning where individual, feedback-rich practice of the kind we have studied in STEM classrooms can most directly help.</p>
+
+<h3>1.3 Why Tibetan first</h3>
+<p>Tibetan is not a sleeping language. It is spoken by several million people across the Tibetan Plateau, the Himalayas and a worldwide diaspora, and it carries one of Asia's largest literary traditions (Tournadre &amp; Dorje, 2003). We chose it as our first case for three reasons. First, literacy in the script is exposed where communities are scattered. Heritage-language research identifies the second and third generations as the point where language shift accelerates (Fishman, 2001), and reading and writing, which depend on sustained instruction, are especially vulnerable when teachers and classes are scarce. Second, the script is demanding: letters hang from a head line, vowel signs are written above and below the letter, consonants stack, and spelling keeps letters that are no longer pronounced (Beyer, 1992). A learner benefits from guided practice. Third, Tibetan is encoded in Unicode and supported by open fonts (Unicode Consortium, n.d.; Google, n.d.-b), so a tutor can render it correctly on ordinary phones and computers. A design that handles Tibetan is a strong starting point for other scripts, including those used to record sleeping languages.</p>
+
+<h3>1.4 Contributions</h3>
+<ol>
+    <li><strong>An open tutor for Tibetan script literacy</strong> with three parts, Learn, Trace and Ask, released as an open educational resource under the MIT license.</li>
+    <li><strong>Font-derived tracing.</strong> Tracing guides and scoring come from the letter shapes of an open Unicode font, so they are correct by construction for every letter, vowel combination and numeral, and they work for any script that has a Unicode font.</li>
+    <li><strong>Linguistic unit tests:</strong> automated checks on the letter data, a lightweight quality practice for language content that few people are able to review.</li>
+    <li><strong>A privacy-preserving AI tutor design</strong>, in which the learner's own key and questions go directly from the browser to the AI provider and never reach our server, together with an analysis of when AI tutoring is and is not appropriate for sleeping languages.</li>
+    <li><strong>An adaptation path</strong> for communities who want to build a similar tutor for another script, including that of a sleeping language.</li>
+</ol>
+<p>This working paper reports the design and implementation of the system. No learner data were collected for it.</p>
+
+<!-- ===================================================================== -->
+<h2>2. Background and Related Work</h2>
+
+<h3>2.1 Language revitalization and technology</h3>
+<p>Revitalization is led by communities and grounded in their goals (Fishman, 2001; Hinton et al., 2018). Technology has supported this work through archives and learning platforms such as the Endangered Languages Project (n.d.) and FirstVoices (n.d.). At the same time, most of the world's languages are barely represented in language technology (Joshi et al., 2020), and scholars have argued that technology for local languages should start from the needs and agency of speakers rather than from the data that can be extracted from them (Bird, 2020, 2022). The CARE principles for Indigenous data governance (collective benefit, authority to control, responsibility and ethics) set out how data about Indigenous peoples and languages should be handled (Carroll et al., 2020). These principles shape our design choices in Sections 4.4 and 5.</p>
+
+<h3>2.2 Tutoring, feedback and AI</h3>
+<p>Bloom (1984) reported that students tutored one-to-one performed about two standard deviations above students taught in conventional classes, and asked how group instruction could approach that result. VanLehn's (2011) review found that step-based intelligent tutoring systems came close to the effectiveness of human tutors, largely through frequent, specific feedback. LLMs add the ability to answer open questions in natural language, with well-documented risks of confident but incorrect answers (Kasneci et al., 2023). For a language with few speakers and little text on the web, those risks are larger, because the model has seen little of the language and few people are available to catch its errors (Joshi et al., 2020).</p>
+
+<h3>2.3 The Tibetan writing system</h3>
+<p>Tibetan is written in an alphasyllabary of Indic origin. The basic alphabet has 30 consonants, each carrying an inherent vowel <em>a</em>, and four vowel signs that replace it: <span class="tib" lang="bo">གི་གུ</span> (gigu, <em>i</em>) and <span class="tib" lang="bo">འགྲེང་བུ</span> (drengbu, <em>e</em>) and <span class="tib" lang="bo">ན་རོ</span> (naro, <em>o</em>) above the letter, and <span class="tib" lang="bo">ཞབས་ཀྱུ</span> (zhabkyu, <em>u</em>) below it (Beyer, 1992). A dot called <em>tsheg</em> separates syllables. Consonants can be stacked, with letters written above or below the root letter, and a syllable may also have a prefix letter before the root and suffix letters after it. In modern Central Tibetan, prefixes and letters written above the root are silent, while suffixes are either pronounced, as <span class="tib" lang="bo">ང</span>, <span class="tib" lang="bo">མ</span> and <span class="tib" lang="bo">ར</span> are, or change the vowel or the end of the syllable. We romanize with Wylie transliteration (Wylie, 1959), in the extended form used by the Tibetan and Himalayan Library (THL), which records spelling letter by letter, and give approximate Central (Lhasa) pronunciations in the spirit of the THL simplified phonetics (Germano &amp; Tournadre, 2003). In Central Tibetan each consonant belongs to a high or a low tone class, and the root letter usually sets the tone of its syllable; a prefix or a letter written above the root raises the low-class nasals and other sonorants to high tone, as in <span class="tib" lang="bo">སྣ</span> (<em>sna</em>) (Tournadre &amp; Dorje, 2003). Table 1 shows the consonants in the traditional order, four per row, as Tibetan learners meet them.</p>
+
+
+<!-- ===================================================================== -->
+<h2>3. Design Principles</h2>
+<p>Five principles, carried over from our work in STEM education and adjusted for language, guided the design.</p>
+<ol>
+    <li><strong>Immediate, specific feedback.</strong> Every practice action gets a response the learner can act on, such as "trace the whole letter, including the head line", not just right or wrong.</li>
+    <li><strong>Correct by construction.</strong> For a language with few reviewers, an error in learning material can spread far before anyone notices. Wherever possible, content should come from an authoritative source (a standard encoding, an accepted font) and be checked automatically.</li>
+    <li><strong>The learner owns their data.</strong> No accounts, no tracking, and no server-side record of what learners ask.</li>
+    <li><strong>Inspectable and adaptable.</strong> Plain HTML, CSS and JavaScript with no build step, all language content in one data file, and an open license, so a teacher or community member can read, change and host it.</li>
+    <li><strong>Honest AI.</strong> The AI tutor is optional, clearly labeled, told to say when it is unsure, and positioned as a supplement to teachers and community knowledge.</li>
+</ol>
+
+<div class="table-wrap">
+<table class="chart">
+    <caption><b>Table 1.</b> The 30 Tibetan consonants in traditional (ka-kha) order with Wylie transliteration and tone class in Central Tibetan (H = high, L = low). Generated from the tutor's letter data.</caption>
+    <tbody>
+        <tr><td><span class="tib">ཀ</span><span class="wy">ka</span><span class="tone high">H</span></td><td><span class="tib">ཁ</span><span class="wy">kha</span><span class="tone high">H</span></td><td><span class="tib">ག</span><span class="wy">ga</span><span class="tone low">L</span></td><td><span class="tib">ང</span><span class="wy">nga</span><span class="tone low">L</span></td></tr>
+        <tr><td><span class="tib">ཅ</span><span class="wy">ca</span><span class="tone high">H</span></td><td><span class="tib">ཆ</span><span class="wy">cha</span><span class="tone high">H</span></td><td><span class="tib">ཇ</span><span class="wy">ja</span><span class="tone low">L</span></td><td><span class="tib">ཉ</span><span class="wy">nya</span><span class="tone low">L</span></td></tr>
+        <tr><td><span class="tib">ཏ</span><span class="wy">ta</span><span class="tone high">H</span></td><td><span class="tib">ཐ</span><span class="wy">tha</span><span class="tone high">H</span></td><td><span class="tib">ད</span><span class="wy">da</span><span class="tone low">L</span></td><td><span class="tib">ན</span><span class="wy">na</span><span class="tone low">L</span></td></tr>
+        <tr><td><span class="tib">པ</span><span class="wy">pa</span><span class="tone high">H</span></td><td><span class="tib">ཕ</span><span class="wy">pha</span><span class="tone high">H</span></td><td><span class="tib">བ</span><span class="wy">ba</span><span class="tone low">L</span></td><td><span class="tib">མ</span><span class="wy">ma</span><span class="tone low">L</span></td></tr>
+        <tr><td><span class="tib">ཙ</span><span class="wy">tsa</span><span class="tone high">H</span></td><td><span class="tib">ཚ</span><span class="wy">tsha</span><span class="tone high">H</span></td><td><span class="tib">ཛ</span><span class="wy">dza</span><span class="tone low">L</span></td><td><span class="tib">ཝ</span><span class="wy">wa</span><span class="tone low">L</span></td></tr>
+        <tr><td><span class="tib">ཞ</span><span class="wy">zha</span><span class="tone low">L</span></td><td><span class="tib">ཟ</span><span class="wy">za</span><span class="tone low">L</span></td><td><span class="tib">འ</span><span class="wy">'a</span><span class="tone low">L</span></td><td><span class="tib">ཡ</span><span class="wy">ya</span><span class="tone low">L</span></td></tr>
+        <tr><td><span class="tib">ར</span><span class="wy">ra</span><span class="tone low">L</span></td><td><span class="tib">ལ</span><span class="wy">la</span><span class="tone low">L</span></td><td><span class="tib">ཤ</span><span class="wy">sha</span><span class="tone high">H</span></td><td><span class="tib">ས</span><span class="wy">sa</span><span class="tone high">H</span></td></tr>
+        <tr><td><span class="tib">ཧ</span><span class="wy">ha</span><span class="tone high">H</span></td><td><span class="tib">ཨ</span><span class="wy">a</span><span class="tone high">H</span></td><td></td><td></td></tr>
+    </tbody>
+</table>
+</div>
+
+<!-- ===================================================================== -->
+<h2>4. The Sambhota Tutor System</h2>
+
+<h3>4.1 Architecture</h3>
+<p>Sambhota Tutor is a static web application that runs entirely in the learner's browser (Figure 2). The public site is hosted on Vercel's free Hobby plan (Vercel, n.d.), which only delivers files: there are no accounts, no database and no learner data. Both the Vercel configuration and the small Node.js server included for running the tutor locally send the same security headers, including a Content Security Policy that lets pages run scripts only from the site itself and connect only to the site and the Gemini API; an automated test checks that the two configurations agree. Tibetan text is stored as Unicode and rendered with Noto Serif Tibetan, with Jomolhari and system Tibetan fonts as fallbacks (Google, n.d.-b). The optional AI tutor calls Google's Gemini API directly from the browser with a key the learner creates and keeps (Google, n.d.-a).</p>
+
+<figure id="architecture">
+<svg viewBox="0 0 1200 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title">
+    <title id="arch-title">System architecture of Sambhota Tutor</title>
+    <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5D2E0C"/></marker>
+        <marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2C4A8B"/></marker>
+    </defs>
+    <style>
+        .a-sans { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; }
+        .a-t { font-size: 20px; font-weight: 700; fill: #2C1810; }
+        .a-b { font-size: 15.5px; fill: #3b2a20; }
+        .a-s { font-size: 14px; fill: #6B5344; }
+    </style>
+
+    <rect x="20" y="20" width="610" height="390" rx="18" fill="#FFF8F0" stroke="#8B4513" stroke-width="2"/>
+    <text x="44" y="56" class="a-sans a-t">Learner's browser <tspan font-weight="500" font-size="15" fill="#6B5344">(phone, tablet or computer)</tspan></text>
+
+    <g class="a-sans">
+        <rect x="44" y="80" width="176" height="104" rx="12" fill="#fff" stroke="#D4A574" stroke-width="1.5"/>
+        <text x="132" y="112" text-anchor="middle" font-size="19" font-weight="700" fill="#8B4513">Learn</text>
+        <text x="132" y="140" text-anchor="middle" class="a-s">ka-kha chart, letters,</text>
+        <text x="132" y="160" text-anchor="middle" class="a-s">vowels, numerals</text>
+
+        <rect x="237" y="80" width="176" height="104" rx="12" fill="#fff" stroke="#D4A574" stroke-width="1.5"/>
+        <text x="325" y="112" text-anchor="middle" font-size="19" font-weight="700" fill="#8B4513">Trace</text>
+        <text x="325" y="140" text-anchor="middle" class="a-s">canvas + font-derived</text>
+        <text x="325" y="160" text-anchor="middle" class="a-s">letter masks, scoring</text>
+
+        <rect x="430" y="80" width="176" height="104" rx="12" fill="#fff" stroke="#D4A574" stroke-width="1.5"/>
+        <text x="518" y="112" text-anchor="middle" font-size="19" font-weight="700" fill="#8B4513">Ask</text>
+        <text x="518" y="140" text-anchor="middle" class="a-s">optional AI tutor,</text>
+        <text x="518" y="160" text-anchor="middle" class="a-s">key kept in browser</text>
+
+        <rect x="44" y="204" width="562" height="86" rx="12" fill="#fff" stroke="#E8DDD4" stroke-width="1.5"/>
+        <text x="64" y="236" font-size="17" font-weight="700" fill="#2C1810">Letter data (one file)</text>
+        <text x="64" y="262" class="a-b">letters, Wylie, tone, example words, vowels, numerals</text>
+        <text x="64" y="282" class="a-s">checked by automated linguistic tests</text>
+
+        <rect x="44" y="306" width="562" height="86" rx="12" fill="#fff" stroke="#E8DDD4" stroke-width="1.5"/>
+        <text x="64" y="338" font-size="17" font-weight="700" fill="#2C1810">Unicode text + open Tibetan font</text>
+        <text x="64" y="364" class="a-b">the same glyphs are shown to learners and used</text>
+        <text x="64" y="384" class="a-b">as tracing guides</text>
+    </g>
+
+    <g class="a-sans">
+        <rect x="760" y="20" width="420" height="118" rx="14" fill="#F4F1EC" stroke="#9c8b7a" stroke-width="1.5"/>
+        <text x="782" y="54" class="a-t">Static hosting (Vercel, free plan)</text>
+        <text x="782" y="82" class="a-b">serves page files only: no accounts,</text>
+        <text x="782" y="104" class="a-b">no database, security headers (CSP)</text>
+        <text x="782" y="128" font-size="14" font-weight="600" fill="#B42318">never receives keys or questions</text>
+
+        <rect x="760" y="160" width="420" height="96" rx="14" fill="#F4F1EC" stroke="#9c8b7a" stroke-width="1.5"/>
+        <text x="782" y="194" class="a-t">Google Fonts</text>
+        <text x="782" y="222" class="a-b">Noto Serif Tibetan, Jomolhari</text>
+        <text x="782" y="244" class="a-s">free, open-licensed (SIL OFL) typefaces</text>
+
+        <rect x="760" y="278" width="420" height="132" rx="14" fill="#EEF2FA" stroke="#2C4A8B" stroke-width="1.5"/>
+        <text x="782" y="312" class="a-t">Google Gemini API</text>
+        <text x="782" y="340" class="a-b">called directly from the browser</text>
+        <text x="782" y="362" class="a-b">with the learner's own free-tier key (HTTPS)</text>
+        <text x="782" y="386" class="a-s">model chosen automatically if one retires</text>
+    </g>
+
+    <g class="a-sans" font-size="14" text-anchor="middle">
+        <line x1="756" y1="79" x2="636" y2="79" stroke="#5D2E0C" stroke-width="2.5" marker-end="url(#ar)"/>
+        <text x="696" y="70" fill="#5D2E0C">files</text>
+        <line x1="756" y1="208" x2="636" y2="208" stroke="#5D2E0C" stroke-width="2.5" marker-end="url(#ar)"/>
+        <text x="696" y="199" fill="#5D2E0C">fonts</text>
+        <line x1="636" y1="328" x2="756" y2="328" stroke="#2C4A8B" stroke-width="2.5" marker-end="url(#ar-blue)"/>
+        <text x="696" y="319" fill="#2C4A8B">question + key</text>
+        <line x1="756" y1="368" x2="636" y2="368" stroke="#2C4A8B" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ar-blue)"/>
+        <text x="696" y="359" fill="#2C4A8B">answer</text>
+    </g>
+</svg>
+<figcaption><b>Figure 2.</b> Architecture. All learning happens in the browser. The host (Vercel's free plan) only delivers files; fonts come from Google Fonts; the optional AI tutor talks to the Gemini API directly, so learners' keys and questions never pass through the project's server.</figcaption>
+</figure>
+
+<h3>4.2 Learn: the alphabet, vowels and numerals</h3>
+<p>The Learn view presents the consonants as the traditional chart, four per row (Figure 3a). Each letter has a page (Figure 3b) with its Wylie spelling, its tone class, a short description of how it sounds for an English-speaking learner (for example, "<em>k</em> as in <em>skin</em>, no puff of air" for <span class="tib">ཀ</span> and "<em>k</em> as in <em>kite</em>, with a puff of air" for <span class="tib">ཁ</span>), an example word with its Wylie spelling, pronunciation and meaning, the letter combined with each vowel sign, and a link to tracing practice. Vowel signs are always shown on a carrier letter, <span class="tib">ཨ</span> and <span class="tib">ཀ</span>, because a vowel sign written on its own is not a well-formed Tibetan character and renders unpredictably. Numerals <span class="tib">༠</span>–<span class="tib">༡༠</span> are shown with the written number word, its Wylie spelling and its pronunciation.</p>
+<p>Every example word contains its letter as the root letter. When another letter is written in front of the root, as in <span class="tib">མཛེས་པ</span> (<em>mdzes pa</em>, "beautiful"), where <span class="tib">མ</span> is a prefix and <span class="tib">ཛ</span> is the root, the page says so (Figure 3b). Choosing examples this way matters for beginners, who otherwise learn a letter from a word in which it is silent.</p>
+
+<figure>
+<div class="fig-row">
+    <div><img src="figures/learn-chart.png" alt="The Learn view showing the first three rows of the ka-kha chart with Wylie and tone tags"><div class="sub">(a) Learn view: the ka-kha chart</div></div>
+    <div><img src="figures/letter-detail.png" alt="Letter page for dza showing sound, example word with prefix note, and vowel combinations"><div class="sub">(b) Letter page for <span class="tib">ཛ</span> (dza)</div></div>
+</div>
+<figcaption><b>Figure 3.</b> Learning the letters. (a) The consonants are read in rows of four with Wylie spelling and tone class. (b) Each letter page shows how it sounds, an example word (here with a note that <span class="tib">མ</span> is a prefix and <span class="tib">ཛ</span> the root letter), the letter with each vowel sign, and a link to tracing practice.</figcaption>
+</figure>
+
+<p>A lesson from building this view concerns fonts. An earlier version of the tutor requested a Tibetan font under a family name that the font service does not offer. The service dropped the request without any error, and every device fell back to whatever Tibetan font it happened to have, which on some systems rendered small, mis-stacked glyphs or none at all. Minority and historical scripts are especially exposed to this kind of silent failure, so the tutor now names a font that exists, lists fallbacks, and was checked on the rendered page rather than in the source code.</p>
+
+<h3>4.3 Trace: font-derived tracing with coverage and accuracy</h3>
+<p>Handwriting practice is where a script learner most needs feedback, and where a teacher is hardest to replace. Our first version described each letter as hand-authored stroke paths. A review against the actual letterforms found that several paths did not resemble the letters they claimed to show; for example, <span class="tib">ཇ</span> was drawn as two stacked circles and the Tibetan numerals as Western digits. Authoring stroke data correctly for a script requires an expert calligrapher for every character, which most communities, and especially those awakening a sleeping language, cannot provide at the start.</p>
+<p>The current version takes the guide from the letter itself. The tutor draws the character in an open Unicode font (bold weight, which is easier to trace with a finger) as a faint, dashed outline between a head line and a base line (Figure 4). The reference letter <span class="tib">ཀ</span> defines both lines, so consonants and vowel combinations share the same guides, as on a handwriting practice sheet. Because the guide comes from the same font the learner reads, its shape is correct for every consonant, vowel combination and numeral, and the method works for any script with a Unicode font.</p>
+<figure>
+<img src="figures/tracing.png" alt="Tracing view for ka with green ink on the letter, a red stray stroke, and a two-star score" style="width: 52%;">
+<figcaption><b>Figure 4.</b> Tracing practice for <span class="tib">ཀ</span>. The dashed outline is the letter from the font, between the head and base lines. Ink on the letter is green and ink outside it red. Here the learner has traced the upper part of the letter but not the lower part of the stem, and has made one stray stroke outside it; the tutor gives two stars, reports both measures and suggests tracing the whole letter.</figcaption>
+</figure>
+
+<p>Let <em>S</em> be the side of the square tracing area in pixels. The tutor draws the glyph off-screen at that size to obtain <em>G</em>, the set of pixels the letter covers (opacity above 96/255), and <em>N</em>, the set of pixels within 0.035<em>S</em> of the letter, that is, <em>G</em> grown by 0.035<em>S</em>. While the learner draws, each ink segment turns green if its end point lies in <em>N</em> and red otherwise. When the learner presses Check, the tutor takes <em>I</em>, the points along the learner's strokes spaced 3 pixels apart (measured along each stroke, so slow and fast drawing are sampled alike), and <em>C</em>, the set of pixels within 0.03<em>S</em> of the strokes, and computes</p>
+<p class="eq">coverage = <span class="frac"><span>|<em>G</em> ∩ <em>C</em>|</span><span>|<em>G</em>|</span></span> &nbsp;&nbsp;&nbsp;&nbsp; accuracy = <span class="frac"><span>|{ <em>p</em> ∈ <em>I</em> : <em>p</em> ∈ <em>N</em> }|</span><span>|<em>I</em>|</span></span></p>
+<p>Both measures lie between 0 and 1. Coverage is the share of the letter the learner traced; accuracy is the share of the learner's ink that stayed on or near the letter, where a sample counts as in <em>N</em> if its nearest pixel is. Requiring both prevents two easy ways of gaming the score: tracing one small part carefully (high accuracy, low coverage) and scribbling over the whole canvas (high coverage, low accuracy). Table 2 lists the ratings. The feedback names the weaker of the two measures, for example "Good work! Try to trace the whole letter, including the head line and every part of the body." A <em>Hide letter</em> mode removes the guide so the learner writes from memory between the guide lines; Check then reveals the letter for comparison. Undo, clear, and a picker for all consonants, vowel combinations and numerals complete the view.</p>
+
+<div class="table-wrap">
+<table>
+    <caption><b>Table 2.</b> Ratings for a traced letter. A trace with fewer than 12 ink samples is not scored.</caption>
+    <thead><tr><th>Rating</th><th>Coverage</th><th>Accuracy</th><th>Feedback</th></tr></thead>
+    <tbody>
+        <tr><td>Excellent (3 stars)</td><td>≥ 0.85</td><td>≥ 0.85</td><td>Confirms the trace matches the letter</td></tr>
+        <tr><td>Good (2 stars)</td><td>≥ 0.60</td><td>≥ 0.70</td><td>Praise plus a tip on the weaker measure</td></tr>
+        <tr><td>Keep practicing (1 star)</td><td colspan="2">otherwise</td><td>A tip on the weaker measure</td></tr>
+    </tbody>
+</table>
+</div>
+
+<p>The trade-off is that a font outline carries no stroke order or direction, which matter in Tibetan calligraphy. The tutor gives general guidance instead (work left to right and top to bottom, usually starting with the head line) and leaves exact stroke order to teachers. Community-authored stroke-order data could be layered onto the font-derived guides later without changing the scoring.</p>
+
+<h3>4.4 Ask: an optional, privacy-preserving AI tutor</h3>
+<p>The AI tutor answers open questions such as "What is the difference between <span class="tib">ཀ</span> and <span class="tib">ཁ</span>?" Its design follows from principles 3 and 5.</p>
+<ul>
+    <li><strong>Learner-owned access.</strong> The learner creates a free Gemini API key and pastes it into the tutor. The key is stored only in that browser, and questions and the key go directly from the browser to the provider over HTTPS (Figure 2). The project's server never receives them, and the project keeps no log of conversations.</li>
+    <li><strong>Provider terms.</strong> Learners use the free tier of the Gemini API, so Google's terms apply to what they send (Google, 2026). Under those terms, Google may use free-tier questions and answers to improve its products, and human reviewers may read them; users in the European Economic Area, Switzerland and the United Kingdom are covered by Google's paid-service data terms instead. Google also requires API users to be 18 or older. The tutor's instructions page tells learners this and asks them not to type personal information; younger learners can use Learn and Trace, which need no key or account.</li>
+    <li><strong>Instructions that favor honesty.</strong> A fixed system instruction tells the model to answer briefly for beginners, to write Tibetan in correct Unicode with Wylie and an approximate pronunciation, to say when it is not sure of a spelling, meaning or pronunciation rather than guess, to suggest checking with a teacher or native speaker, and to stay on the topic of Tibetan language, script and culture.</li>
+    <li><strong>Conversation and robustness.</strong> The tutor sends the last twelve messages so learners can ask follow-up questions. It uses the provider's "latest Flash" model alias and, if that model is unavailable for a key, lists the models the key can use and picks the newest stable Flash model, so the tutor keeps working when providers retire models.</li>
+    <li><strong>Safe display.</strong> Model output is treated as untrusted text: it is escaped before light formatting (bold, italics, lists) is applied, so markup in an answer cannot run in the page.</li>
+</ul>
+
+<h3>4.5 Linguistic unit tests</h3>
+<p>Software engineers write unit tests to catch regressions; we apply the same idea to language content. The tutor's test suite (34 automated tests, run with one command) includes checks that the 30 consonants appear in traditional order; that each is a single code point in the Unicode consonant range; that its tone class matches the traditional high and low sets; that every example word contains its letter, uses only characters from the Tibetan block, and carries an explanatory note whenever another letter precedes the root; that example Wylie spellings contain the letter's Wylie; that the four vowel signs are the correct combining marks with their Tibetan names; and that each numeral maps to the correct digit code points. The remaining tests cover tracing scores, layout and ink sampling, the AI client, and the security headers, including a check that the Vercel configuration sends the same headers as the local server.</p>
+<p>These checks found real errors in our first version: the example word for <span class="tib">ཙ</span> (<em>tsa</em>) was spelled with <span class="tib">ཚ</span> (<em>tsha</em>), and the example for <span class="tib">ད</span> (<em>da</em>) used it as a silent prefix. Tests cannot judge meaning or pronunciation, which still need review by native speakers and teachers, but they make the most mechanical errors impossible to reintroduce.</p>
+
+<h3>4.6 Free services and running costs</h3>
+<p>Sambhota Tutor is built and run entirely on free services, so a school or community can run its own copy at no cost:</p>
+<ul>
+    <li><strong>Vercel</strong> hosts the public site on its free Hobby plan (Vercel, n.d.).</li>
+    <li><strong>GitHub</strong> hosts the open-source code and issue tracker, free for public repositories.</li>
+    <li><strong>Google Fonts</strong> serves Noto Serif Tibetan, Jomolhari and Inter, all under the SIL Open Font License (Google, n.d.-b).</li>
+    <li><strong>The Gemini API's free tier</strong> powers the optional AI tutor, through a key each learner creates at no cost in Google AI Studio (Google, n.d.-a, 2026).</li>
+    <li><strong>Node.js and Express</strong>, both open source, run the local server, and Node's built-in test runner runs the automated tests.</li>
+</ul>
+<p>Running the tutor requires no paid service. Free plans come with usage limits and terms that providers can change, so a community that depends on the tutor should keep its own copy of the code and data, which the open license allows, and be ready to move to another host.</p>
+
+<!-- ===================================================================== -->
+<h2>5. From Tibetan to Sleeping Languages</h2>
+<p>Sambhota Tutor was built so that the Tibetan-specific parts are separated from the rest. A community awakening a sleeping language faces a problem much like the one in our music work (Gattupalli et al., 2026, forthcoming): the written record survives, and the living practice has to be rebuilt from it under the guidance of people who hold the tradition. This section sets out what such a community could reuse directly, and what would need to change.</p>
+
+<h3>5.1 What transfers directly</h3>
+<p>All language content lives in a single data file: the letters in teaching order, their romanization, sound descriptions, example words and numerals. Tracing needs only a Unicode encoding and a font, so it works for any script that has both, including the Latin-based practical orthographies in which many sleeping languages were recorded. The linguistic unit tests can be rewritten for another alphabet's rules. The tutor is a set of static files that a community can host itself, on a free plan like ours or on its own server, which supports the "authority to control" principle in CARE (Carroll et al., 2020).</p>
+
+<h3>5.2 What must change</h3>
+<p><strong>The AI tutor.</strong> For Tibetan, an LLM has seen a substantial amount of text and can give useful, if imperfect, explanations. For most sleeping languages it has seen little or nothing (Joshi et al., 2020), so it is likely to produce plausible fabrications, and there are no first-language speakers to correct them. We recommend that a sleeping-language version either turn off free-form AI answers or restrict them to retrieving and explaining community-approved materials, and that any AI output be clearly labeled as such.</p>
+<p><strong>Authority over content.</strong> Some records of sleeping languages are culturally sensitive, and communities may restrict who can see them. Decisions about what goes into the data file, who reviews it and where the tutor is hosted belong to the community (Bird, 2020; Carroll et al., 2020).</p>
+<p><strong>Pronunciation.</strong> For a sleeping language, pronunciation is often reconstructed from historical spellings and descriptions. The tutor's sound descriptions should present the community's agreed reconstruction and say that it is one.</p>
+<p><strong>Encoding and fonts.</strong> Records kept in historical or not-yet-encoded scripts need encoding and font work before font-derived tracing can be used.</p>
+
+<div class="table-wrap">
+<table>
+    <caption><b>Table 3.</b> A path for adapting the tutor to another script, including that of a sleeping language.</caption>
+    <thead><tr><th style="width:4%">#</th><th style="width:30%">Step</th><th style="width:34%">What the community provides</th><th>What the tutor provides</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>Decide goals, access and hosting</td><td>Who the tutor is for; which materials may be shared</td><td>Static files that can be hosted locally or offline</td></tr>
+        <tr><td>2</td><td>Choose script, encoding and font</td><td>The orthography the community uses</td><td>Rendering and font-derived tracing for any Unicode font</td></tr>
+        <tr><td>3</td><td>Write the letter data</td><td>Letters in teaching order, sounds, example words from the record</td><td>One data file; Learn pages generated from it</td></tr>
+        <tr><td>4</td><td>Write linguistic unit tests</td><td>The rules the data must follow</td><td>A test runner and Tibetan tests as templates</td></tr>
+        <tr><td>5</td><td>Decide on AI</td><td>Whether AI is appropriate, and which sources it may draw on</td><td>An optional client that can be removed or restricted</td></tr>
+        <tr><td>6</td><td>Review and pilot</td><td>Speakers, teachers or language keepers review; learners try it</td><td>Feedback from tracing scores and learners' questions</td></tr>
+    </tbody>
+</table>
+</div>
+
+<!-- ===================================================================== -->
+<h2>6. Ethical Considerations</h2>
+<p><strong>Accuracy and humility.</strong> Learning material for a language with few reviewers carries outsized responsibility. We separate content that can be verified mechanically (encodings, letter order, which letter a word contains) from content that needs human judgment (meanings, pronunciation, cultural notes), test the first, and ask for review of the second. <strong>The role of AI.</strong> The AI tutor is optional, labeled, instructed to admit uncertainty, and framed as a supplement to teachers. <strong>Privacy and data sovereignty.</strong> The tutor collects no learner data and its server cannot see AI conversations, so it creates no dataset of learners' questions that could be reused without consent. The AI provider is a different matter: on Google's free tier, learners' questions may be used to improve Google's products (Section 4.4), one more reason to keep personal and community-restricted material out of the AI tutor. <strong>Consent for restricted material.</strong> Like our music work, which used only widely performed public compositions (Gattupalli et al., 2026, forthcoming), the tutor teaches only public material: the alphabet, common words and numerals. Records of sleeping languages can include sacred, restricted or family-held material, and we would add such content only with the free, prior and informed consent of the community and under access rules it sets. <strong>Respect for the tradition.</strong> The project is named for Thonmi Sambhota, the minister to whom Tibetan tradition credits the creation of the script, and the interface uses traditional names for the vowel signs and the ka-kha ordering. Questions about religious texts and practice are better answered by teachers than by software, and the tutor says so.</p>
+
+<!-- ===================================================================== -->
+<h2>7. Limitations and Future Work</h2>
+<p>This paper reports design and implementation; we have not yet measured learning outcomes. Planned work includes pilots with learners in community classes, using pre- and post-assessments of letter recognition and writing, usability measures, and interviews with teachers. The example words and sound descriptions were chosen by the authors and need systematic review by native speakers and teachers. The tutor covers the headed <span class="tib">དབུ་ཅན</span> (uchen) script and not the cursive <span class="tib">དབུ་མེད</span> (umé) styles used in everyday handwriting. It has no audio yet, which limits learners who have never heard spoken Tibetan. Tracing does not teach stroke order or direction, and the scores have not been validated against teachers' judgments of handwriting quality. Finally, the AI tutor depends on a commercial provider and on each learner obtaining a key. Google's current terms limit API use to people aged 18 or older and allow only paid services for applications offered to users in the European Economic Area, Switzerland or the United Kingdom, so the AI tutor in its present form suits adult learners outside those regions; Learn and Trace have no such limits. A version for sleeping languages should be built with a community partner, following Section 5.</p>
+
+<!-- ===================================================================== -->
+<h2>8. Conclusion</h2>
+<p>We set out to see whether lessons from our work on AI in mathematics and science education, and from our first steps in computational ethnomusicology, could carry over to language, and specifically to the scripts that keep endangered and sleeping languages within reach. Sambhota Tutor is our first answer: an open tutor for Tibetan script literacy that gives immediate feedback, takes its letter shapes from an open font so that they are correct by construction, checks its own linguistic data, and offers AI help without collecting learners' data. The same design can serve as a starting point for communities who want learners to be able to read, write and, in the case of sleeping languages, wake their languages again.</p>
+
+<!-- ===================================================================== -->
+<h2>Software Availability</h2>
+<p class="availability">Live site: <a href="https://sambhota-tutor.vercel.app">https://sambhota-tutor.vercel.app</a> (Vercel, free Hobby plan). Source code: <a href="https://github.com/sai-educ/Sambhota-Tutor">https://github.com/sai-educ/Sambhota-Tutor</a> (MIT License). The repository includes the letter data, the tracing and AI client modules, and the automated tests described in Section 4.5.</p>
+
+<h2>Acknowledgments</h2>
+<p>We thank the Tibetan teachers and learners whose tradition of careful letter-by-letter instruction informed this design. Portions of the software and of this manuscript were drafted with the assistance of Claude (Anthropic); the authors reviewed and edited all content and take full responsibility for it.</p>
+
+<!-- ===================================================================== -->
+<h2>References</h2>
+<div class="references">
+<p>Amery, R. (2000). <em>Warrabarna Kaurna! Reclaiming an Australian language</em>. Swets &amp; Zeitlinger.</p>
+<p>Beyer, S. V. (1992). <em>The classical Tibetan language</em>. State University of New York Press.</p>
+<p>Bird, S. (2020). Decolonising speech and language technology. In <em>Proceedings of the 28th International Conference on Computational Linguistics</em> (pp. 3504–3519). International Committee on Computational Linguistics. https://doi.org/10.18653/v1/2020.coling-main.313</p>
+<p>Bird, S. (2022). Local languages, third spaces, and other high-resource scenarios. In <em>Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)</em> (pp. 7817–7829). Association for Computational Linguistics. https://doi.org/10.18653/v1/2022.acl-long.539</p>
+<p>Bloom, B. S. (1984). The 2 sigma problem: The search for methods of group instruction as effective as one-to-one tutoring. <em>Educational Researcher, 13</em>(6), 4–16. https://doi.org/10.3102/0013189X013006004</p>
+<p>Carroll, S. R., Garba, I., Figueroa-Rodríguez, O. L., Holbrook, J., Lovett, R., Materechera, S., Parsons, M., Raseroka, K., Rodriguez-Lonebear, D., Rowe, R., Sara, R., Walker, J. D., Anderson, J., &amp; Hudson, M. (2020). The CARE principles for Indigenous data governance. <em>Data Science Journal, 19</em>(1), 43. https://doi.org/10.5334/dsj-2020-043</p>
+<p>Endangered Languages Project. (n.d.). <em>Endangered Languages Project</em>. Retrieved December 1, 2026, from https://www.endangeredlanguages.com/</p>
+<p>FirstVoices. (n.d.). <em>FirstVoices</em>. Retrieved December 1, 2026, from https://www.firstvoices.com/</p>
+<p>Fishman, J. A. (Ed.). (2001). <em>Can threatened languages be saved? Reversing language shift, revisited: A 21st century perspective</em>. Multilingual Matters. https://doi.org/10.21832/9781853597060</p>
+<p>Gattupalli, S., &amp; Chakravarty, P. (2025). <em>Prompting the universe: AI-generated physics simulations for engaged learning</em> [Working paper]. University of Massachusetts Amherst. https://doi.org/10.7275/bddm-yf93</p>
+<p>Gattupalli, S., Chakravarty, P., &amp; Arroyo, I. (2026). From lost melodies to living soundscapes: Open generative pipelines for reconstructing Indic musical heritage as contemporary electronic media. In <em>Proceedings of the Symposium on Artificial Intelligence for Cultural Heritage and Indigenous Futures (AI4CHIEF 2026)</em>. Springer. Forthcoming.</p>
+<p>Gattupalli, S., Lee, W., Allessio, D., Crabtree, D., Arroyo, I., &amp; Woolf, B. (2023). Exploring pre-service teachers' perceptions of large language models-generated hints in online mathematics learning. In <em>Proceedings of the Workshop on Empowering Education with LLMs – the Next-Gen Interface and Content Generation 2023 (AIEDLLM 2023), co-located with AIED 2023</em> (CEUR Workshop Proceedings, Vol. 3487). CEUR-WS.org. https://ceur-ws.org/Vol-3487/paper10.pdf</p>
+<p>Germano, D., &amp; Tournadre, N. (2003). <em>THL simplified phonetic transcription of standard Tibetan</em>. Tibetan and Himalayan Library. Retrieved December 1, 2026, from http://www.thlib.org/reference/transliteration/#essay=/thl/phonetics/s/b1</p>
+<p>Google. (n.d.-a). <em>Gemini API documentation</em>. Retrieved December 1, 2026, from https://ai.google.dev/gemini-api/docs</p>
+<p>Google. (n.d.-b). <em>Noto Serif Tibetan</em> [Typeface]. Google Fonts. Retrieved December 1, 2026, from https://fonts.google.com/noto/specimen/Noto+Serif+Tibetan</p>
+<p>Google. (2026). <em>Gemini API additional terms of service</em> (effective March 23, 2026). Retrieved December 1, 2026, from https://ai.google.dev/gemini-api/terms</p>
+<p>Hinton, L. (2001). Sleeping languages: Can they be awakened? In L. Hinton &amp; K. Hale (Eds.), <em>The green book of language revitalization in practice</em> (pp. 413–417). Academic Press.</p>
+<p>Hinton, L., Huss, L., &amp; Roche, G. (Eds.). (2018). <em>The Routledge handbook of language revitalization</em>. Routledge. https://doi.org/10.4324/9781315561271</p>
+<p>Joshi, P., Santy, S., Budhiraja, A., Bali, K., &amp; Choudhury, M. (2020). The state and fate of linguistic diversity and inclusion in the NLP world. In <em>Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics</em> (pp. 6282–6293). Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.acl-main.560</p>
+<p>Kasneci, E., Sessler, K., Küchemann, S., Bannert, M., Dementieva, D., Fischer, F., Gasser, U., Groh, G., Günnemann, S., Hüllermeier, E., Krusche, S., Kutyniok, G., Michaeli, T., Nerdel, C., Pfeffer, J., Poquet, O., Sailer, M., Schmidt, A., Seidel, T., … Kasneci, G. (2023). ChatGPT for good? On opportunities and challenges of large language models for education. <em>Learning and Individual Differences, 103</em>, 102274. https://doi.org/10.1016/j.lindif.2023.102274</p>
+<p>Krauss, M. (1992). The world's languages in crisis. <em>Language, 68</em>(1), 4–10. https://doi.org/10.1353/lan.1992.0075</p>
+<p>Leonard, W. Y. (2008). When is an "extinct language" not extinct? Miami, a formerly sleeping language. In K. A. King, N. Schilling-Estes, L. Fogle, J. J. Lou, &amp; B. Soukup (Eds.), <em>Sustaining linguistic diversity: Endangered and minority languages and language varieties</em> (pp. 23–33). Georgetown University Press.</p>
+<p>Moseley, C. (Ed.). (2010). <em>Atlas of the world's languages in danger</em> (3rd ed.). UNESCO Publishing.</p>
+<p>Tournadre, N., &amp; Dorje, S. (2003). <em>Manual of standard Tibetan: Language and civilization</em> (C. Ramble, Trans.). Snow Lion Publications.</p>
+<p>UNESCO Ad Hoc Expert Group on Endangered Languages. (2003). <em>Language vitality and endangerment</em>. UNESCO.</p>
+<p>Unicode Consortium. (n.d.). <em>Tibetan: Range 0F00–0FFF</em> [Code chart]. Retrieved December 1, 2026, from https://www.unicode.org/charts/PDF/U0F00.pdf</p>
+<p>VanLehn, K. (2011). The relative effectiveness of human tutoring, intelligent tutoring systems, and other tutoring systems. <em>Educational Psychologist, 46</em>(4), 197–221. https://doi.org/10.1080/00461520.2011.611369</p>
+<p>Vercel. (n.d.). <em>Hobby plan</em>. Retrieved December 1, 2026, from https://vercel.com/docs/plans/hobby</p>
+<p>Wylie, T. (1959). A standard system of Tibetan transcription. <em>Harvard Journal of Asiatic Studies, 22</em>, 261–267. https://doi.org/10.2307/2718544</p>
+<p>Zuckermann, G., &amp; Walsh, M. (2011). Stop, revive, survive: Lessons from the Hebrew revival applicable to the reclamation, maintenance and empowerment of Aboriginal languages and cultures. <em>Australian Journal of Linguistics, 31</em>(1), 111–127. https://doi.org/10.1080/07268602.2011.532859</p>
+</div>
+
+</body>
+</html>

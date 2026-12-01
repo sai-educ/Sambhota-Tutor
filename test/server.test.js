@@ -51,3 +51,17 @@ test('the Vercel deployment sends the same security headers as the Node server',
     const configured = Object.fromEntries(Object.entries(headerRoute.headers).map(([k, v]) => [k.toLowerCase(), v]));
     expected.forEach(name => assert.equal(configured[name], res.headers.get(name), `${name} differs`));
 });
+
+test('public/vercel.json (used when Vercel serves the public/ folder) sends the same security headers', async () => {
+    const fs = require('node:fs');
+    const configPath = require('node:path').join(__dirname, '..', 'public', 'vercel.json');
+    assert.ok(fs.existsSync(configPath), 'public/vercel.json is missing');
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    const rule = (config.headers || []).find(entry => entry.source === '/(.*)');
+    assert.ok(rule, 'public/vercel.json needs a headers rule for every path');
+    const configured = Object.fromEntries(rule.headers.map(({ key, value }) => [key.toLowerCase(), value]));
+
+    const res = await fetch(`${baseUrl}/`);
+    ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy']
+        .forEach(name => assert.equal(configured[name], res.headers.get(name), `${name} differs`));
+});

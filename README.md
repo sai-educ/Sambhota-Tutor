@@ -73,7 +73,7 @@ The tutor uses the `gemini-flash-latest` model alias. If that alias is unavailab
 
 `npm start` runs [`server.js`](server.js), a small Express server that serves `public/` and adds security headers (including a Content Security Policy). Any Node.js host works.
 
-The public site, https://sambhota-tutor.vercel.app, runs on Vercel's free Hobby plan. [`vercel.json`](vercel.json) sends the same security headers as `server.js` (a test keeps the two in step). Because the site needs no server-side API, it can also be hosted as static files from `public/` (for example on GitHub Pages or Netlify). In that case, set the security headers from `server.js` in your host's configuration.
+The public site, https://sambhota-tutor.vercel.app, runs on Vercel's free Hobby plan. The Vercel project serves the `public/` folder, so [`public/vercel.json`](public/vercel.json) sets the security headers there; the root [`vercel.json`](vercel.json) does the same for a deployment from the repository root. Tests check that both send the same headers as `server.js`. Because the site needs no server-side API, it can also be hosted as static files from `public/` (for example on GitHub Pages or Netlify). In that case, set the security headers from `server.js` in your host's configuration.
 
 ## Project Structure
 

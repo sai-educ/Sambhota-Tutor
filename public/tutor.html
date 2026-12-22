@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="AI Tutor for learning Tibetan script - powered by Google Gemini">
     <title>AI Tutor - Sambhota Tutor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="fonts.js" data-tibetan="full"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
@@ -87,7 +90,7 @@
                             <strong>Enter your API key below</strong>
                             <p>Your key is saved only in this browser and is sent only to Google. Our server never sees it.</p>
                             <div class="api-input-group">
-                                <input type="password" id="api-key-input" placeholder="Paste your API key here (starts with AIza...)" autocomplete="off" aria-label="Gemini API key">
+                                <input type="password" id="api-key-input" placeholder="Paste your API key here" autocomplete="off" aria-label="Gemini API key">
                                 <button type="button" id="save-key-btn" class="btn btn-primary">Save Key</button>
                             </div>
                             <div class="api-key-feedback" id="api-key-feedback" aria-live="polite"></div>

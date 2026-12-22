@@ -1,15 +1,43 @@
 // Sambhota Tutor - Letter detail page (alphabet.html?letter=N)
 
 document.addEventListener('DOMContentLoaded', () => {
-    const order = readLetterOrder();
+    showLetter(readLetterOrder());
+    ['prev-letter', 'next-letter'].forEach(id => {
+        document.getElementById(id).addEventListener('click', followLetterLink);
+    });
+    document.addEventListener('keydown', followArrowKey);
+    window.addEventListener('popstate', () => showLetter(readLetterOrder()));
+});
+
+function showLetter(order) {
     const letter = getLetterByOrder(order);
     if (!letter) return;
-
     renderLetter(letter);
     renderVowelCombinations(letter);
     renderProgress(order);
     renderNavigation(order);
-});
+}
+
+/** Go to another letter without reloading the page. The address and Back button still work. */
+function openLetter(order) {
+    if (!getLetterByOrder(order)) return;
+    history.pushState(null, '', `alphabet.html?letter=${order}`);
+    showLetter(order);
+}
+
+function followLetterLink(e) {
+    // Leave "open in new tab" and similar to the browser.
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const direction = e.currentTarget.id === 'next-letter' ? 1 : -1;
+    openLetter(readLetterOrder() + direction);
+}
+
+function followArrowKey(e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') openLetter(readLetterOrder() - 1);
+    else if (e.key === 'ArrowRight') openLetter(readLetterOrder() + 1);
+}
 
 /** Read ?letter=N and clamp it to a valid letter number (1-30). */
 function readLetterOrder() {

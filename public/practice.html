@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Practice tracing Tibetan characters">
     <title>Practice - Sambhota Tutor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
     <style>
@@ -39,7 +42,7 @@
             border-radius: 8px;
             font-size: 0.85rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: var(--quick-transition);
         }
 
         .selector-tab.active {
@@ -64,11 +67,39 @@
             border: 2px solid var(--border-color);
             border-radius: 8px;
             font-family: var(--tibetan-font);
-            font-size: 1.5rem;
+            font-size: 1.35rem;
             line-height: 1;
+            padding: 0.6rem 0 0;
+            position: relative;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: var(--quick-transition);
             color: var(--text-color);
+        }
+
+        /* Best result so far: a third of the bar for each star */
+        .char-btn::after {
+            content: '';
+            position: absolute;
+            left: 4px;
+            bottom: 3px;
+            width: calc(100% - 8px);
+            height: 3px;
+            border-radius: 2px;
+            background: #D97706;
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+
+        .char-btn[data-stars="1"]::after {
+            transform: scaleX(0.333);
+        }
+
+        .char-btn[data-stars="2"]::after {
+            transform: scaleX(0.667);
+        }
+
+        .char-btn[data-stars="3"]::after {
+            transform: scaleX(1);
         }
 
         .char-btn:hover {
@@ -95,7 +126,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 1rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
         }
 
         .current-char-display {
@@ -116,10 +147,13 @@
             color: var(--text-light);
         }
 
+        /* Right below the canvas, so they stay in reach while writing */
         .canvas-controls {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
             gap: 0.5rem;
+            margin-top: 0.75rem;
         }
 
         .control-btn.primary {
@@ -149,7 +183,7 @@
             color: #D97706;
         }
 
-        .trace-result .message {
+        .trace-result .feedback {
             margin: 0.25rem 0;
             color: var(--text-color);
         }
@@ -174,7 +208,7 @@
             align-items: center;
             gap: 0.5rem;
             font-size: 0.9rem;
-            transition: all 0.3s ease;
+            transition: var(--quick-transition);
         }
 
         .control-btn:hover {
@@ -195,22 +229,43 @@
             touch-action: none;
         }
 
-        #traceCanvas {
+        .canvas-wrapper canvas {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+        }
+
+        #traceCanvas {
             cursor: crosshair;
         }
 
-        #guideCanvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+        #guideCanvas,
+        #tipCanvas {
             pointer-events: none;
+        }
+
+        /* How much of the letter has been traced so far */
+        .coverage-meter {
+            max-width: 500px;
+            height: 6px;
+            margin: 0.75rem auto 0;
+            border-radius: 3px;
+            background: var(--border-color);
+            overflow: hidden;
+        }
+
+        .coverage-meter.is-off {
+            visibility: hidden;
+        }
+
+        .coverage-bar {
+            height: 100%;
+            border-radius: 3px;
+            background: #16A34A;
+            transform: scaleX(0);
+            transform-origin: left;
         }
 
         .stroke-legend {
@@ -240,6 +295,10 @@
 
         .legend-color.red {
             background: #EF4444;
+        }
+
+        .legend-color.missed {
+            background: #D97706;
         }
 
         .instructions-card {
@@ -283,7 +342,7 @@
             align-items: center;
             gap: 0.5rem;
             font-size: 0.95rem;
-            transition: all 0.3s ease;
+            transition: var(--quick-transition);
         }
 
         .nav-arrow:hover:not(:disabled) {
@@ -377,45 +436,50 @@
                         <span class="current-char" id="currentChar">ཀ</span>
                         <span class="current-char-info" id="currentCharInfo">ka - Consonant 1 of 30</span>
                     </div>
-                    <div class="canvas-controls">
-                        <button type="button" class="control-btn" id="undoBtn" title="Undo last stroke">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M3 7v6h6"></path>
-                                <path d="M21 17a9 9 0 0 0-15-6.7L3 13"></path>
-                            </svg>
-                            Undo
-                        </button>
-                        <button type="button" class="control-btn" id="clearBtn" title="Clear">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                            Clear
-                        </button>
-                        <button type="button" class="control-btn" id="guideToggle" aria-pressed="true" title="Hide the letter to practice from memory">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                            <span class="label">Hide letter</span>
-                        </button>
-                        <button type="button" class="control-btn primary" id="checkBtn" title="Score my tracing">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            Check
-                        </button>
-                    </div>
                 </div>
 
                 <div class="canvas-wrapper" id="canvasWrapper">
                     <canvas id="guideCanvas" aria-hidden="true"></canvas>
-                    <canvas id="traceCanvas" aria-label="Tracing area: draw over the letter"></canvas>
+                    <canvas id="traceCanvas" role="img" aria-label="Tracing area: draw over the letter"></canvas>
+                    <canvas id="tipCanvas" aria-hidden="true"></canvas>
+                </div>
+                <div class="coverage-meter" id="coverageMeter" role="progressbar" aria-label="Letter covered" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="coverage-bar" id="coverageBar"></div>
+                </div>
+
+                <div class="canvas-controls">
+                    <button type="button" class="control-btn" id="undoBtn" title="Undo last stroke">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M3 7v6h6"></path>
+                            <path d="M21 17a9 9 0 0 0-15-6.7L3 13"></path>
+                        </svg>
+                        Undo
+                    </button>
+                    <button type="button" class="control-btn" id="clearBtn" title="Clear">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        Clear
+                    </button>
+                    <button type="button" class="control-btn" id="guideToggle" aria-pressed="true" title="Hide the letter to practice from memory">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <span class="label">Hide letter</span>
+                    </button>
+                    <button type="button" class="control-btn primary" id="checkBtn" title="Score my tracing">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Check
+                    </button>
                 </div>
 
                 <div class="trace-result" id="traceResult" aria-live="polite" hidden>
                     <div class="stars"></div>
-                    <p class="message"></p>
+                    <p class="feedback"></p>
                     <p class="stats"></p>
                 </div>
 
@@ -427,6 +491,10 @@
                     <div class="legend-item">
                         <div class="legend-color red"></div>
                         <span>Outside the letter</span>
+                    </div>
+                    <div class="legend-item" id="missedLegend" hidden>
+                        <div class="legend-color missed"></div>
+                        <span>Still to write</span>
                     </div>
                 </div>
 
@@ -452,8 +520,9 @@
                     <ol>
                         <li>Pick a letter, vowel or numeral from the panel.</li>
                         <li>Trace over the shaded letter. Your ink turns green on the letter and red outside it.</li>
-                        <li>Press <strong>Check</strong> to see how much of the letter you covered.</li>
-                        <li>Press <strong>Hide letter</strong> to write it from memory between the two guide lines, then Check to compare.</li>
+                        <li>Press <strong>Check</strong> for your stars. Any part you missed is marked in orange.</li>
+                        <li>Press <strong>Hide letter</strong> to write it from memory, then Check to lay the real letter over your writing. The shape counts, not the exact size or place.</li>
+                        <li>The orange bar under a letter in the panel shows your best result, saved only in this browser.</li>
                     </ol>
                     <h4 style="margin-top: 0.75rem;">Writing tips</h4>
                     <ul>
@@ -474,7 +543,12 @@
     </footer>
 
     <script src="data.js"></script>
+    <script src="glyph-geometry.js"></script>
+    <script src="shape-match.js"></script>
     <script src="trace-core.js"></script>
+    <script src="ink.js"></script>
+    <script src="letter-shapes.js"></script>
+    <script src="progress.js"></script>
     <script src="tracing.js"></script>
 </body>
 </html>

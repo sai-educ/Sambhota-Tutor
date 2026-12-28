@@ -55,7 +55,7 @@ function saveKey() {
         return;
     }
     if (!isLikelyApiKey(key)) {
-        showKeyFeedback('error', 'That does not look like a Gemini API key. It should start with "AIza".');
+        showKeyFeedback('error', 'That does not look like a Gemini API key. Copy the whole key from Google AI Studio, without spaces.');
         return;
     }
     if (!storeApiKey(key)) {
@@ -83,22 +83,64 @@ async function sendMessage(text) {
     input.value = '';
     setSendingState(true);
     appendMessage('user', question);
-    const loading = appendMessage('assistant', 'Thinking', { loading: true });
+    const answer = createLiveAnswer();
 
     const pending = [...chatHistory, { role: 'user', text: question }];
     try {
-        const reply = await askGemini(apiKey, pending);
+        const reply = await askGemini(apiKey, pending, answer.update);
         chatHistory = [...pending, { role: 'model', text: reply }];
-        loading.remove();
-        appendMessage('assistant', reply, { formatted: true });
+        answer.finish(reply);
     } catch (error) {
-        loading.remove();
+        answer.stop();
         appendMessage('assistant', error.message, { isError: true });
     } finally {
         isSending = false;
         setSendingState(false);
         input.focus();
     }
+}
+
+/** A chat bubble that shows "Thinking..." and then the answer as it is being written. */
+function createLiveAnswer() {
+    const bubble = appendMessage('assistant', 'Thinking', { loading: true });
+    const content = bubble.querySelector('.message-content');
+    let latest = '';
+    let frame = 0;
+
+    const show = (text) => {
+        const messages = document.getElementById('chat-messages');
+        const NEAR_BOTTOM_PX = 60;
+        const isFollowing = messages.scrollHeight - messages.scrollTop - messages.clientHeight < NEAR_BOTTOM_PX;
+        content.classList.remove('loading-dots');
+        content.innerHTML = formatResponse(text);
+        if (isFollowing) messages.scrollTop = messages.scrollHeight;
+    };
+    const cancelFrame = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+    };
+
+    return {
+        /** Text can arrive faster than the screen refreshes, so draw at most once per refresh. */
+        update: (text) => {
+            latest = text;
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                show(latest);
+            });
+        },
+        finish: (text) => {
+            cancelFrame();
+            show(text);
+        },
+        /** After an error: keep any part of the answer that arrived, or remove the empty bubble. */
+        stop: () => {
+            cancelFrame();
+            if (latest) show(latest);
+            else bubble.remove();
+        }
+    };
 }
 
 function setSendingState(sending) {
@@ -122,15 +164,14 @@ function clearChat() {
     messages.replaceChildren(welcome);
 }
 
-/** Add a chat bubble. Text is always escaped before any formatting is applied. */
-function appendMessage(role, text, { formatted = false, isError = false, loading = false } = {}) {
+/** Add a chat bubble with plain text. */
+function appendMessage(role, text, { isError = false, loading = false } = {}) {
     const messages = document.getElementById('chat-messages');
     const wrapper = document.createElement('div');
     wrapper.className = `message ${role}`;
     const content = document.createElement('div');
     content.className = 'message-content' + (isError ? ' error' : '') + (loading ? ' loading-dots' : '');
-    if (formatted) content.innerHTML = formatResponse(text);
-    else content.textContent = text;
+    content.textContent = text;
     wrapper.appendChild(content);
     messages.appendChild(wrapper);
     messages.scrollTop = messages.scrollHeight;
@@ -146,9 +187,10 @@ function escapeHtml(text) {
         .replace(/'/g, '&#39;');
 }
 
-/** Light Markdown (bold, italics, bullets, line breaks) applied to already-escaped text. */
+/** Light Markdown (headings, bold, italics, bullets, line breaks) applied to already-escaped text. */
 function formatResponse(text) {
     return escapeHtml(text)
+        .replace(/^#{1,6}\s+(.+)$/gm, '**$1**')
         .replace(/^\s*[-*]\s+/gm, '• ')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')

@@ -1,10 +1,8 @@
 /* Sambhota Tutor - Styles */
 /* Open Education Resource for Tibetan Script Learning */
 
-/* Import Google Fonts */
-/* Noto Serif Tibetan is the Unicode Tibetan font on Google Fonts (there is no "Noto Sans Tibetan").
-   Jomolhari is a traditional dbu-can font used as a fallback. */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Tibetan:wght@400;500;600;700&family=Jomolhari&family=Inter:wght@300;400;500;600;700&display=swap');
+/* Fonts are loaded by fonts.js. Noto Serif Tibetan is the Unicode Tibetan font on Google Fonts
+   (there is no "Noto Sans Tibetan"); Jomolhari is a traditional dbu-can font used as a fallback. */
 
 :root {
     --primary-color: #8B4513;
@@ -22,6 +20,9 @@
     --gradient-end: #FFE8D4;
     --tibetan-font: 'Noto Serif Tibetan', 'Jomolhari', 'Kailasa', 'Microsoft Himalaya', serif;
     --tibetan-line-height: 1.6;
+    /* Only properties that change on hover; "all" makes the browser watch every property */
+    --quick-transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+        box-shadow 0.2s ease, transform 0.2s ease;
     /* Tibetan fonts follow Inter so Tibetan words inside English text (e.g. AI answers) render correctly */
     --heading-font: 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
     --body-font: 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
@@ -50,7 +51,7 @@ body {
 }
 
 /* Navigation */
-nav {
+body > nav {
     background: var(--bg-light);
     padding: 1rem 2rem;
     box-shadow: 0 2px 10px var(--shadow-color);
@@ -59,7 +60,7 @@ nav {
     z-index: 1000;
 }
 
-nav .container {
+body > nav .container {
     max-width: 1200px;
     margin: 0 auto;
     display: flex;
@@ -97,7 +98,7 @@ nav .container {
     font-size: 1rem;
     padding: 0.5rem 1rem;
     border-radius: 8px;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
 }
 
 .nav-links a:hover,
@@ -154,7 +155,7 @@ main {
     font-weight: 600;
     text-decoration: none;
     border-radius: 12px;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
     cursor: pointer;
     border: none;
 }
@@ -222,7 +223,7 @@ main {
     padding: 1.5rem;
     text-align: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
     box-shadow: 0 2px 10px var(--shadow-color);
     text-decoration: none;
     color: inherit;
@@ -230,8 +231,8 @@ main {
 
 .letter-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 25px var(--shadow-color);
-    border: 2px solid var(--primary-light);
+    /* a ring rather than a border, so the letter does not move */
+    box-shadow: 0 0 0 2px var(--primary-light), 0 8px 25px var(--shadow-color);
 }
 
 .letter-card .tibetan {
@@ -266,7 +267,7 @@ main {
     padding: 1.5rem;
     text-align: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
     box-shadow: 0 2px 10px var(--shadow-color);
 }
 
@@ -486,7 +487,7 @@ main {
     font-weight: 500;
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
 }
 
 .letter-nav a:hover {
@@ -666,7 +667,7 @@ main {
     gap: 0.5rem;
     font-family: var(--body-font);
     color: var(--text-light);
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
 }
 
 .settings-btn:hover {
@@ -812,7 +813,7 @@ main {
     color: var(--text-light);
     cursor: pointer;
     border-radius: 8px 8px 0 0;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
 }
 
 .tab-btn:hover {
@@ -852,20 +853,29 @@ footer a:hover {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    nav .container {
-        flex-direction: column;
-        gap: 1rem;
+    /* Two short rows that scroll away, so the letter and canvas get the screen */
+    body > nav {
+        position: static;
+        padding: 0.5rem 1rem;
+    }
+
+    body > nav .container {
+        flex-wrap: wrap;
+        gap: 0.25rem;
     }
 
     .nav-links {
-        gap: 0.25rem;
-        flex-wrap: wrap;
-        justify-content: center;
+        order: 1;
+        width: 100%;
+        gap: 0;
+        justify-content: space-between;
     }
 
     .nav-links a {
-        padding: 0.4rem 0.6rem;
-        font-size: 0.95rem;
+        display: block;
+        padding: 0.4rem 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
     }
 
     .tabs {
@@ -913,19 +923,18 @@ footer a:hover {
 }
 
 /* Animation */
-@keyframes fadeIn {
+/* Moves but does not fade, so the content can be read from the very first frame */
+@keyframes slideIn {
     from {
-        opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(8px);
     }
     to {
-        opacity: 1;
         transform: translateY(0);
     }
 }
 
 .animate-in {
-    animation: fadeIn 0.5s ease forwards;
+    animation: slideIn 0.2s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -972,7 +981,7 @@ footer a:hover {
     border-radius: 8px;
     color: var(--text-light);
     text-decoration: none;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
 }
 
 .settings-icon:hover,
@@ -1275,7 +1284,7 @@ footer a:hover {
     font-size: 0.9rem;
     color: var(--text-color);
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: var(--quick-transition);
 }
 
 .example-btn:hover {

@@ -1,49 +1,75 @@
-// Sambhota Tutor - Tracing practice
+// Sambhota Tutor - Practice page (the writing engine's screen side).
 //
 // The guide is the real letter drawn from the Tibetan font, so every consonant, vowel
-// combination and numeral has the correct shape. The learner traces over it; ink turns
-// green on the letter and red outside it, and "Check" scores coverage and accuracy.
-// Depends on data.js and trace-core.js.
+// combination and numeral has the correct shape. With the letter showing, ink turns green on it
+// and red outside it. With the letter hidden, the learner writes from memory in plain ink, and
+// Check lays the real letter over their writing.
+//
+// Three canvases are stacked: the guide, the finished ink, and the tip of the current stroke.
+// Only the tip is redrawn while the pen moves, so drawing stays fast however much ink there is.
+//
+// Depends on fonts.js, data.js, glyph-geometry.js, shape-match.js, trace-core.js, ink.js,
+// letter-shapes.js and progress.js.
 
-const TRACE_FONT = '"Noto Serif Tibetan", "Jomolhari", "Kailasa", "Microsoft Himalaya", serif';
-const TRACE_WEIGHT = 700;          // bold strokes are easier to trace with a finger
-const REFERENCE_GLYPH = 'ཀ';
-const LETTER_LAYOUT = { headRatio: 0.3, bodyRatio: 0.42, maxWidthRatio: 0.8 };
-const NUMBER_LAYOUT = { headRatio: 0.2, bodyRatio: 0.6, maxWidthRatio: 0.8 };
-const INK_WIDTH_RATIO = 0.03;        // learner's pen width, relative to canvas size
-const TOLERANCE_RATIO = 0.035;       // how far outside the letter still counts as "on" it
-const COVER_RADIUS_RATIO = 0.03;     // how much of the letter one pass of ink covers
-const COLORS = {
+const FONT_TIMEOUT_MS = 2500;
+const PEN_PRIORITY_MS = 1000;      // ignore the palm for this long after a stylus was used
+const MAX_PIXEL_RATIO = 3;
+const INK_COLORS = {
     onLetter: '#16A34A',
     offLetter: '#DC2626',
-    guideFill: 'rgba(139, 69, 19, 0.18)',
-    guideOutline: 'rgba(139, 69, 19, 0.55)',
-    guideLine: '#E2D3C5'
+    fromMemory: '#5D2E0C'
 };
 
 const CHARACTER_SETS = buildCharacterSets();
 
 const state = {
+    isReady: false,       // false until there is a font to draw letters with
     setName: 'consonants',
     index: 0,
-    strokes: [],          // each stroke is an array of points normalised to 0..1
-    activeStroke: null,
+    strokes: [],          // each stroke is an array of { x, y, width }, as fractions of the canvas
+    active: null,         // the stroke being drawn: { points, pointerId, pointerType, painted }
+    covered: null,        // which parts of the letter the ink has covered so far
+    coveredCount: 0,
     showGuide: true,
-    revealed: false,      // glyph shown after Check while the guide is hidden
-    size: 0,
-    layout: null,
-    glyphMask: null,      // 1 where the letter has ink
-    nearMask: null        // 1 on the letter or within the tolerance around it
+    review: null,         // what Check found, while it is on screen
+    progress: {},
+    size: 0
 };
 
-let guideCanvas, traceCanvas, guideCtx, traceCtx;
+let guideCtx, traceCtx, tipCtx, ui;
+let canvasRect = null;
+let frameRequest = 0;
+let isPreparing = false;
+let lastPenTime = -Infinity;
 
 document.addEventListener('DOMContentLoaded', () => {
-    guideCanvas = document.getElementById('guideCanvas');
-    traceCanvas = document.getElementById('traceCanvas');
-    if (!guideCanvas || !traceCanvas) return;
-    guideCtx = guideCanvas.getContext('2d');
-    traceCtx = traceCanvas.getContext('2d');
+    const byId = id => document.getElementById(id);
+    if (!byId('traceCanvas')) return;
+    ui = {
+        wrapper: byId('canvasWrapper'),
+        guide: byId('guideCanvas'),
+        trace: byId('traceCanvas'),
+        tip: byId('tipCanvas'),
+        currentChar: byId('currentChar'),
+        currentCharInfo: byId('currentCharInfo'),
+        prev: byId('prevChar'),
+        next: byId('nextChar'),
+        prevDisplay: byId('prevCharDisplay'),
+        nextDisplay: byId('nextCharDisplay'),
+        undo: byId('undoBtn'),
+        clear: byId('clearBtn'),
+        guideToggle: byId('guideToggle'),
+        check: byId('checkBtn'),
+        meter: byId('coverageMeter'),
+        meterBar: byId('coverageBar'),
+        result: byId('traceResult'),
+        missedLegend: byId('missedLegend'),
+        picker: document.querySelector('.character-selector')
+    };
+    guideCtx = ui.guide.getContext('2d');
+    traceCtx = ui.trace.getContext('2d');
+    tipCtx = ui.tip.getContext('2d');
+    state.progress = loadProgress();
 
     buildSelector();
     bindControls();
@@ -52,12 +78,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const initial = findCharacterFromUrl() || { setName: 'consonants', index: 0 };
     selectCharacter(initial.setName, initial.index);
 
-    new ResizeObserver(() => resizeCanvases()).observe(document.getElementById('canvasWrapper'));
-    // Re-measure once the web font has loaded, so the guide uses the real Tibetan glyphs.
-    document.fonts.load(`${TRACE_WEIGHT} ${REF_FONT_PX}px ${TRACE_FONT}`, 'ཀཨ༠')
-        .catch(() => null)
-        .then(() => resizeCanvases());
+    new ResizeObserver(resizeCanvases).observe(ui.wrapper);
+    startWhenFontIsReady();
 });
+
+/**
+ * Letters are measured from the web font, so wait for it before showing one. If it is slow,
+ * start with the device's own Tibetan font and switch when the web font arrives.
+ */
+function startWhenFontIsReady() {
+    const start = () => {
+        glyphCache.clear();
+        state.isReady = true;
+        refreshTrace();
+        prepareOtherCharacters();
+    };
+    const timer = setTimeout(start, FONT_TIMEOUT_MS);
+    tibetanFontReady.then(() => {
+        clearTimeout(timer);
+        start();
+    });
+}
 
 // ---------------------------------------------------------------------------
 // Character sets
@@ -70,12 +111,15 @@ function buildCharacterSets() {
         info: `${l.wylie} · ${l.tone} tone · consonant ${i + 1} of ${TIBETAN_ALPHABET.length}`
     }));
     const vowels = TIBETAN_VOWELS.flatMap(v => [
-        { char: v.withA, label: v.wylie, info: `${v.wylie} · ${v.name} (vowel sign ${v.position} the letter)` },
-        { char: `ཀ${v.sign}`, label: `k${v.wylie}`, info: `k${v.wylie} · ka with ${v.name}` }
+        { char: v.withA, label: v.wylie, vowelPosition: v.position,
+            info: `${v.wylie} · ${v.name} (vowel sign ${v.position} the letter)` },
+        { char: `ཀ${v.sign}`, label: `k${v.wylie}`, vowelPosition: v.position,
+            info: `k${v.wylie} · ka with ${v.name}` }
     ]);
     const numbers = TIBETAN_NUMBERS.map(n => ({
         char: n.numeral,
         label: String(n.value),
+        isNumber: true,
         info: `${n.value} · ${n.word} (${n.wylie}), say "${n.phonetic}"`
     }));
     return { consonants, vowels, numbers };
@@ -101,18 +145,17 @@ function findCharacterFromUrl() {
 
 function buildSelector() {
     Object.entries(CHARACTER_SETS).forEach(([setName, items]) => {
-        const grid = document.getElementById(`${setName}-grid`);
-        items.forEach((item, index) => {
+        const buttons = items.map((item, index) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'char-btn';
             btn.textContent = item.char;
             btn.lang = 'bo';
-            btn.dataset.index = String(index);
-            btn.setAttribute('aria-label', `Trace ${item.label}`);
             btn.addEventListener('click', () => selectCharacter(setName, index));
-            grid.appendChild(btn);
+            showStars(btn, item);
+            return btn;
         });
+        document.getElementById(`${setName}-grid`).replaceChildren(...buttons);
     });
 
     document.querySelectorAll('.selector-tab').forEach(tab => {
@@ -120,18 +163,44 @@ function buildSelector() {
     });
 }
 
+function characterButton(setName, index) {
+    return document.getElementById(`${setName}-grid`).children[index];
+}
+
+/** Show the best result so far on a character's button. */
+function showStars(btn, item) {
+    const stars = state.progress[item.char] || 0;
+    btn.dataset.stars = String(stars);
+    btn.setAttribute('aria-label', `Trace ${item.label}${stars ? `, best ${stars} of 3 stars` : ''}`);
+}
+
 function bindControls() {
-    document.getElementById('prevChar').addEventListener('click', () => navigate(-1));
-    document.getElementById('nextChar').addEventListener('click', () => navigate(1));
-    document.getElementById('undoBtn').addEventListener('click', undoStroke);
-    document.getElementById('clearBtn').addEventListener('click', clearTrace);
-    document.getElementById('guideToggle').addEventListener('click', toggleGuide);
-    document.getElementById('checkBtn').addEventListener('click', checkTrace);
+    ui.prev.addEventListener('click', () => navigate(-1));
+    ui.next.addEventListener('click', () => navigate(1));
+    ui.undo.addEventListener('click', undoStroke);
+    ui.clear.addEventListener('click', clearTrace);
+    ui.guideToggle.addEventListener('click', toggleGuide);
+    ui.check.addEventListener('click', checkTrace);
+    document.addEventListener('keydown', handleShortcut);
+}
+
+function handleShortcut(e) {
+    const isUndo = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z';
+    if (isUndo) {
+        e.preventDefault();
+        undoStroke();
+        return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.key === 'ArrowLeft') navigate(-1);
+    else if (e.key === 'ArrowRight') navigate(1);
 }
 
 function selectCharacter(setName, index) {
+    characterButton(state.setName, state.index).classList.remove('active');
     state.setName = setName;
     state.index = index;
+    characterButton(setName, index).classList.add('active');
 
     document.querySelectorAll('.selector-tab').forEach(tab => {
         const isActive = tab.dataset.type === setName;
@@ -139,43 +208,34 @@ function selectCharacter(setName, index) {
         tab.setAttribute('aria-selected', String(isActive));
     });
     Object.keys(CHARACTER_SETS).forEach(name => {
-        const grid = document.getElementById(`${name}-grid`);
-        grid.hidden = name !== setName;
-        grid.querySelectorAll('.char-btn').forEach(btn => {
-            btn.classList.toggle('active', name === setName && Number(btn.dataset.index) === index);
-        });
+        document.getElementById(`${name}-grid`).hidden = name !== setName;
     });
     keepActiveButtonVisible();
 
     const item = currentItem();
-    document.getElementById('currentChar').textContent = item.char;
-    document.getElementById('currentCharInfo').textContent = item.info;
+    ui.currentChar.textContent = item.char;
+    ui.currentCharInfo.textContent = item.info;
     updateNavigation();
-    clearTrace();
-    computeGlyphGeometry();
-    drawGuide();
+    startCharacter();
 }
 
 /** Scroll the picker (not the page) so the selected character is visible. */
 function keepActiveButtonVisible() {
-    const picker = document.querySelector('.character-selector');
-    const active = picker && picker.querySelector('.char-btn.active');
-    if (!active) return;
-    const box = picker.getBoundingClientRect();
-    const btn = active.getBoundingClientRect();
+    const box = ui.picker.getBoundingClientRect();
+    const btn = characterButton(state.setName, state.index).getBoundingClientRect();
     const margin = 8;
-    if (btn.top < box.top) picker.scrollTop -= box.top - btn.top + margin;
-    else if (btn.bottom > box.bottom) picker.scrollTop += btn.bottom - box.bottom + margin;
+    if (btn.top < box.top) ui.picker.scrollTop -= box.top - btn.top + margin;
+    else if (btn.bottom > box.bottom) ui.picker.scrollTop += btn.bottom - box.bottom + margin;
 }
 
 function updateNavigation() {
     const items = CHARACTER_SETS[state.setName];
     const prev = items[state.index - 1];
     const next = items[state.index + 1];
-    document.getElementById('prevChar').disabled = !prev;
-    document.getElementById('nextChar').disabled = !next;
-    document.getElementById('prevCharDisplay').textContent = prev ? prev.char : '';
-    document.getElementById('nextCharDisplay').textContent = next ? next.char : '';
+    ui.prev.disabled = !prev;
+    ui.next.disabled = !next;
+    ui.prevDisplay.textContent = prev ? prev.char : '';
+    ui.nextDisplay.textContent = next ? next.char : '';
 }
 
 function navigate(direction) {
@@ -184,147 +244,121 @@ function navigate(direction) {
     if (index >= 0 && index < items.length) selectCharacter(state.setName, index);
 }
 
-function undoStroke() {
-    state.strokes = state.strokes.slice(0, -1);
-    setResult(null);
-    redrawInk();
+/** Begin the current character with an empty canvas. */
+function startCharacter() {
+    clearTrace();
+    prepareOtherCharacters();
 }
 
 function clearTrace() {
     state.strokes = [];
-    state.activeStroke = null;
-    state.revealed = false;
-    setResult(null);
-    redrawInk();
-    drawGuide();
+    state.active = null;
+    ui.wrapper.classList.remove('touch-active');
+    refreshTrace();
+}
+
+function undoStroke() {
+    if (state.active) return;
+    state.strokes = state.strokes.slice(0, -1);
+    refreshTrace();
 }
 
 function toggleGuide() {
     state.showGuide = !state.showGuide;
-    state.revealed = false;
-    const btn = document.getElementById('guideToggle');
-    btn.setAttribute('aria-pressed', String(state.showGuide));
-    btn.querySelector('.label').textContent = state.showGuide ? 'Hide letter' : 'Show letter';
-    drawGuide();
+    ui.guideToggle.setAttribute('aria-pressed', String(state.showGuide));
+    ui.guideToggle.querySelector('.label').textContent = state.showGuide ? 'Hide letter' : 'Show letter';
+    refreshTrace();
+    prepareOtherCharacters();
 }
 
-// ---------------------------------------------------------------------------
-// Canvas sizing and glyph geometry
-// ---------------------------------------------------------------------------
+/** Finished strokes, and the one being drawn if there is one. */
+function allStrokes() {
+    return state.active ? [...state.strokes, state.active.points] : state.strokes;
+}
 
-function resizeCanvases() {
-    const wrapper = document.getElementById('canvasWrapper');
-    const size = Math.floor(Math.min(wrapper.clientWidth, wrapper.clientHeight));
-    if (!size) return;
-    const dpr = window.devicePixelRatio || 1;
-
-    [guideCanvas, traceCanvas].forEach(canvas => {
-        canvas.width = Math.round(size * dpr);
-        canvas.height = Math.round(size * dpr);
-        canvas.style.width = `${size}px`;
-        canvas.style.height = `${size}px`;
-        canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-    });
-
-    state.size = size;
-    computeGlyphGeometry();
+/** Drop any result on screen, then recount and redraw everything from the strokes. */
+function refreshTrace() {
+    state.review = null;
+    if (!state.isReady) return;
+    const { covered, coverage } = assessTrace(currentGlyph().model, allStrokes());
+    state.covered = covered;
+    state.coveredCount = Math.round(coverage * covered.length);
+    showResult(null);
+    showCoverage();
     drawGuide();
     redrawInk();
 }
 
-function measure(ctx, text) {
-    ctx.font = `${TRACE_WEIGHT} ${REF_FONT_PX}px ${TRACE_FONT}`;
-    const m = ctx.measureText(text);
-    return {
-        left: m.actualBoundingBoxLeft,
-        right: m.actualBoundingBoxRight,
-        ascent: m.actualBoundingBoxAscent,
-        descent: m.actualBoundingBoxDescent
-    };
+// ---------------------------------------------------------------------------
+// Letter shapes
+// ---------------------------------------------------------------------------
+
+function currentGlyph() {
+    return glyphFor(currentItem());
 }
 
-/** Lay out the current glyph and build pixel masks used for feedback and scoring. */
-function computeGlyphGeometry() {
-    const { size } = state;
-    if (!size) return;
-    const char = currentItem().char;
-    const isNumber = state.setName === 'numbers';
-
-    const scratch = document.createElement('canvas').getContext('2d');
-    const glyphMetrics = measure(scratch, char);
-    const referenceMetrics = isNumber ? glyphMetrics : measure(scratch, REFERENCE_GLYPH);
-    state.layout = layoutGlyph(glyphMetrics, referenceMetrics, size, isNumber ? NUMBER_LAYOUT : LETTER_LAYOUT);
-
-    state.glyphMask = rasterizeGlyph(char, 0);
-    state.nearMask = rasterizeGlyph(char, size * TOLERANCE_RATIO);
-}
-
-/** Draw the glyph (optionally grown by `grow` px) off-screen and return a 0/1 mask. */
-function rasterizeGlyph(char, grow) {
-    const { size, layout } = state;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.font = `${TRACE_WEIGHT} ${layout.fontPx}px ${TRACE_FONT}`;
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#000';
-    ctx.fillText(char, layout.x, layout.y);
-    if (grow > 0) {
-        ctx.strokeStyle = '#000';
-        ctx.lineWidth = grow * 2;
-        ctx.lineJoin = 'round';
-        ctx.strokeText(char, layout.x, layout.y);
-    }
-    const { data } = ctx.getImageData(0, 0, size, size);
-    const mask = new Uint8Array(size * size);
-    for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3] > 96 ? 1 : 0;
-    return mask;
-}
-
-function maskAt(mask, x, y) {
-    const { size } = state;
-    const px = Math.round(x);
-    const py = Math.round(y);
-    if (!mask || px < 0 || py < 0 || px >= size || py >= size) return 0;
-    return mask[py * size + px];
+/**
+ * Work out letters in quiet moments, so that Next is instant. Writing from memory is compared
+ * with every similar character, so then those are prepared as well, one per quiet moment.
+ */
+function prepareOtherCharacters() {
+    if (isPreparing || state.active || !state.isReady) return;
+    const next = CHARACTER_SETS[state.setName][state.index + 1];
+    const wanted = [...(next ? [next] : []), ...(state.showGuide ? [] : similarItems())];
+    const missing = wanted.find(item => !glyphCache.has(item.char));
+    if (!missing) return;
+    isPreparing = true;
+    const whenIdle = window.requestIdleCallback || (callback => setTimeout(callback, 50));
+    whenIdle(() => {
+        isPreparing = false;
+        if (state.active) return;   // never compete with the pen; endStroke picks this up again
+        glyphFor(missing);
+        prepareOtherCharacters();
+    });
 }
 
 // ---------------------------------------------------------------------------
 // Drawing the guide
 // ---------------------------------------------------------------------------
 
-function drawGuide() {
-    const { size, layout } = state;
-    if (!guideCtx || !size || !layout) return;
-    guideCtx.clearRect(0, 0, size, size);
+function resizeCanvases() {
+    const size = Math.floor(Math.min(ui.wrapper.clientWidth, ui.wrapper.clientHeight));
+    canvasRect = null;
+    if (!size) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const pixels = Math.round(size * ratio);
+    if (size === state.size && ui.trace.width === pixels) return;
 
-    // Head line and base line, as on Tibetan handwriting practice sheets.
-    guideCtx.save();
-    guideCtx.strokeStyle = COLORS.guideLine;
-    guideCtx.lineWidth = 1;
-    guideCtx.setLineDash([6, 6]);
-    [layout.headY, layout.baseY].forEach(y => {
-        guideCtx.beginPath();
-        guideCtx.moveTo(size * 0.05, y);
-        guideCtx.lineTo(size * 0.95, y);
-        guideCtx.stroke();
+    [guideCtx, traceCtx, tipCtx].forEach(ctx => {
+        ctx.canvas.width = pixels;
+        ctx.canvas.height = pixels;
+        ctx.canvas.style.width = `${size}px`;
+        ctx.canvas.style.height = `${size}px`;
+        ctx.setTransform(pixels / size, 0, 0, pixels / size, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
     });
-    guideCtx.restore();
+    state.size = size;
+    drawGuide();
+    redrawInk();
+}
 
-    if (!state.showGuide && !state.revealed) return;
-
-    const char = currentItem().char;
-    guideCtx.save();
-    guideCtx.font = `${TRACE_WEIGHT} ${layout.fontPx}px ${TRACE_FONT}`;
-    guideCtx.textBaseline = 'alphabetic';
-    guideCtx.fillStyle = COLORS.guideFill;
-    guideCtx.fillText(char, layout.x, layout.y);
-    guideCtx.strokeStyle = COLORS.guideOutline;
-    guideCtx.lineWidth = 1.5;
-    guideCtx.setLineDash([5, 4]);
-    guideCtx.strokeText(char, layout.x, layout.y);
-    guideCtx.restore();
+function drawGuide() {
+    const { size, review } = state;
+    if (!size || !state.isReady) return;
+    const { layout, model } = currentGlyph();
+    guideCtx.clearRect(0, 0, size, size);
+    if (state.showGuide || review) {
+        // After writing from memory, bring the letter to where the learner wrote it.
+        const fit = review ? review.fit : IDENTITY_FIT;
+        guideCtx.save();
+        guideCtx.scale(1 / fit.scale, 1 / fit.scale);
+        guideCtx.translate(-fit.dx * size, -fit.dy * size);
+        drawLetter(guideCtx, currentItem().char, layout, size);
+        if (review) drawMissedParts(guideCtx, model, review.covered, size);
+        guideCtx.restore();
+    }
+    drawGuideLines(guideCtx, layout, size);
 }
 
 // ---------------------------------------------------------------------------
@@ -332,66 +366,118 @@ function drawGuide() {
 // ---------------------------------------------------------------------------
 
 function bindPointerEvents() {
-    traceCanvas.addEventListener('pointerdown', (e) => {
-        if (!e.isPrimary || e.button > 0) return;
-        e.preventDefault();
-        traceCanvas.setPointerCapture(e.pointerId);
-        state.activeStroke = [toNormalized(e)];
-        state.strokes = [...state.strokes, state.activeStroke];
-        setResult(null);
-        document.getElementById('canvasWrapper').classList.add('touch-active');
-        redrawInk();
-    });
-
-    traceCanvas.addEventListener('pointermove', (e) => {
-        if (!state.activeStroke || !e.isPrimary) return;
-        e.preventDefault();
-        const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
-        const events = coalesced.length ? coalesced : [e];
-        const from = state.activeStroke[state.activeStroke.length - 1];
-        events.forEach(ev => state.activeStroke.push(toNormalized(ev)));
-        drawSegments([from, ...state.activeStroke.slice(-events.length)]);
-    });
-
-    const endStroke = () => {
-        state.activeStroke = null;
-        document.getElementById('canvasWrapper').classList.remove('touch-active');
-    };
-    traceCanvas.addEventListener('pointerup', endStroke);
-    traceCanvas.addEventListener('pointercancel', endStroke);
+    ui.trace.addEventListener('pointerdown', beginStroke);
+    ui.trace.addEventListener('pointermove', continueStroke);
+    ui.trace.addEventListener('pointerup', endStroke);
+    ui.trace.addEventListener('pointercancel', endStroke);
+    const forgetPosition = () => { canvasRect = null; };
+    window.addEventListener('scroll', forgetPosition, { passive: true });
+    window.addEventListener('resize', forgetPosition);
 }
 
-function toNormalized(e) {
-    const rect = traceCanvas.getBoundingClientRect();
-    return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
+/** A hand resting on the screen while writing with a stylus must not leave ink. */
+function isPalm(e) {
+    return e.pointerType === 'touch' && e.timeStamp - lastPenTime < PEN_PRIORITY_MS;
+}
+
+function beginStroke(e) {
+    if (e.pointerType === 'pen') lastPenTime = e.timeStamp;
+    if (!state.isReady || !e.isPrimary || e.button > 0 || isPalm(e)) return;
+    if (state.active) {
+        if (e.pointerType !== 'pen') return;
+        state.active = null;      // the palm touched first; the stylus takes over
+        refreshTrace();
+    }
+    e.preventDefault();
+    ui.trace.setPointerCapture(e.pointerId);
+    if (!ui.result.hidden) refreshTrace();   // keep writing after Check
+    canvasRect = null;   // text above the canvas may have wrapped and moved it since the last stroke
+    state.active = { points: [], pointerId: e.pointerId, pointerType: e.pointerType, painted: 0 };
+    addInk(e);
+    ui.wrapper.classList.add('touch-active');
+    requestFrame();
+}
+
+function continueStroke(e) {
+    if (e.pointerType === 'pen') lastPenTime = e.timeStamp;
+    if (!state.active || e.pointerId !== state.active.pointerId) return;
+    e.preventDefault();
+    const moves = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+    (moves.length ? moves : [e]).forEach(addInk);
+    requestFrame();
+}
+
+function endStroke(e) {
+    if (!state.active || e.pointerId !== state.active.pointerId) return;
+    const { points } = state.active;
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
+    paintNewInk();
+    for (let i = state.active.painted; i < points.length; i++) paintPiece(traceCtx, points, i);
+    tipCtx.clearRect(0, 0, state.size, state.size);
+    state.strokes = [...state.strokes, points];
+    state.active = null;
+    showCoverage();
+    ui.wrapper.classList.remove('touch-active');
+    prepareOtherCharacters();
+}
+
+function addInk(e) {
+    if (!canvasRect) canvasRect = ui.trace.getBoundingClientRect();
+    const { points } = state.active;
+    const previous = points[points.length - 1];
+    const point = nextInkPoint(previous, {
+        x: (e.clientX - canvasRect.left) / canvasRect.width,
+        y: (e.clientY - canvasRect.top) / canvasRect.height,
+        pressure: e.pressure,
+        pointerType: e.pointerType
+    }, currentGlyph().pen);
+    if (!point) return;
+    points.push(point);
+    if (!state.showGuide) return;
+    const { model } = currentGlyph();
+    sampleStrokes([previous ? [previous, point] : [point]], SAMPLE_SPACING).forEach(sample => {
+        state.coveredCount += markCovered(model, state.covered, sample.x, sample.y);
+    });
+}
+
+/** Draw at most once per screen refresh, however many pointer events arrive. */
+function requestFrame() {
+    if (frameRequest) return;
+    frameRequest = requestAnimationFrame(() => {
+        frameRequest = 0;
+        if (!state.active) return;
+        paintNewInk();
+        showCoverage();
+    });
+}
+
+/** Add settled curve pieces to the ink, and redraw only the still-changing tip of the stroke. */
+function paintNewInk() {
+    const { active, size } = state;
+    const tip = active.points.length - 1;
+    for (; active.painted < tip; active.painted++) paintPiece(traceCtx, active.points, active.painted);
+    tipCtx.clearRect(0, 0, size, size);
+    paintPiece(tipCtx, active.points, tip);
+}
+
+function paintPiece(ctx, points, i) {
+    paintSegment(ctx, inkSegment(points, i), inkColor(points[i]), state.size);
+}
+
+/** Green on the letter, red off it. While writing from memory the colour gives nothing away. */
+function inkColor(point) {
+    if (!state.showGuide && !state.review) return INK_COLORS.fromMemory;
+    const { x, y } = applyFit(state.review ? state.review.fit : IDENTITY_FIT, point);
+    return isOnLetter(currentGlyph().model, x, y) ? INK_COLORS.onLetter : INK_COLORS.offLetter;
 }
 
 function redrawInk() {
     const { size } = state;
-    if (!traceCtx || !size) return;
+    if (!size) return;
     traceCtx.clearRect(0, 0, size, size);
-    state.strokes.forEach(stroke => {
-        if (stroke.length === 1) drawSegments([stroke[0], stroke[0]]);
-        else drawSegments(stroke);
-    });
-}
-
-/** Draw a polyline, colouring each piece by whether it lies on the letter. */
-function drawSegments(points) {
-    const { size } = state;
-    traceCtx.lineWidth = Math.max(5, size * INK_WIDTH_RATIO);
-    traceCtx.lineCap = 'round';
-    traceCtx.lineJoin = 'round';
-    for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1];
-        const b = points[i];
-        const onLetter = maskAt(state.nearMask, b.x * size, b.y * size) === 1;
-        traceCtx.strokeStyle = onLetter ? COLORS.onLetter : COLORS.offLetter;
-        traceCtx.beginPath();
-        traceCtx.moveTo(a.x * size, a.y * size);
-        traceCtx.lineTo(b.x * size, b.y * size);
-        traceCtx.stroke();
-    }
+    tipCtx.clearRect(0, 0, size, size);
+    allStrokes().forEach(points => points.forEach((_, i) => paintPiece(traceCtx, points, i)));
 }
 
 // ---------------------------------------------------------------------------
@@ -399,65 +485,83 @@ function drawSegments(points) {
 // ---------------------------------------------------------------------------
 
 function checkTrace() {
-    const result = scoreTrace(measureTrace());
-    if (!state.showGuide && result.rating !== 'empty') {
-        state.revealed = true;   // show the real letter so the learner can compare
-        drawGuide();
-    }
-    setResult(result);
-}
-
-/** Count how much of the letter the ink covers and how much ink stays on the letter. */
-function measureTrace() {
-    const { size } = state;
-    const samples = sampleInk();
-    const inkSamplesOnGlyph = samples.filter(p => maskAt(state.nearMask, p.x, p.y) === 1).length;
-
-    const ink = document.createElement('canvas');
-    ink.width = size;
-    ink.height = size;
-    const ctx = ink.getContext('2d', { willReadFrequently: true });
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = size * COVER_RADIUS_RATIO * 2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    state.strokes.forEach(stroke => {
-        ctx.beginPath();
-        ctx.moveTo(stroke[0].x * size, stroke[0].y * size);
-        stroke.forEach(p => ctx.lineTo(p.x * size, p.y * size));
-        ctx.stroke();
-    });
-    const { data } = ctx.getImageData(0, 0, size, size);
-
-    let glyphPixels = 0;
-    let coveredGlyphPixels = 0;
-    state.glyphMask.forEach((isGlyph, i) => {
-        if (!isGlyph) return;
-        glyphPixels += 1;
-        if (data[i * 4 + 3] > 0) coveredGlyphPixels += 1;
-    });
-
-    return { glyphPixels, coveredGlyphPixels, inkSamples: samples.length, inkSamplesOnGlyph };
-}
-
-/** Points along every stroke, one every SAMPLE_SPACING_PX of stroke length, in canvas pixels. */
-function sampleInk() {
-    const { size } = state;
-    const strokesInPixels = state.strokes.map(stroke => stroke.map(p => ({ x: p.x * size, y: p.y * size })));
-    return sampleStrokes(strokesInPixels, SAMPLE_SPACING_PX);
-}
-
-function setResult(result) {
-    const panel = document.getElementById('traceResult');
-    if (!result) {
-        panel.hidden = true;
+    if (!state.isReady || state.active) return;
+    const result = state.showGuide ? reviewTracing() : reviewMemory();
+    if (result.rating === 'empty') {
+        showResult(result);
         return;
     }
-    panel.hidden = false;
+    state.review = result;
+    drawGuide();
+    redrawInk();
+    showResult(result);
+    rememberResult(currentItem(), result.stars);
+}
+
+/** Compare ink with the letter on screen. */
+function reviewTracing() {
+    return describeAssessment(assessTrace(currentGlyph().model, state.strokes));
+}
+
+/** Compare writing with the hidden letter, and make sure it is not some other character. */
+function reviewMemory() {
+    const { model } = currentGlyph();
+    const samples = sampleStrokes(state.strokes, SAMPLE_SPACING);
+    if (samples.length === 0) return describeAssessment(assessTrace(model, []), { isFromMemory: true });
+    const { fit, gap } = matchShape(samples, model);
+    const others = similarItems().map(item => ({ item, model: glyphFor(item).model }));
+    const lookalike = findBetterMatch(samples, gap, others);
+    return describeAssessment(assessTrace(model, state.strokes, fit), { isFromMemory: true, lookalike });
+}
+
+function describeAssessment(assessment, { isFromMemory = false, lookalike = null } = {}) {
+    const item = currentItem();
+    const { model, layout } = currentGlyph();
+    const lines = item.isNumber ? {} : { headY: layout.headY, baseY: layout.baseY, vowelPosition: item.vowelPosition };
+    return {
+        ...assessment,
+        ...scoreTrace({ ...assessment, isOtherCharacter: Boolean(lookalike) }),
+        missedPart: describeMissedPart(model, assessment.covered, lines),
+        isFromMemory,
+        lookalike
+    };
+}
+
+/** Characters a learner could mix up with the current one: numerals with numerals, letters with letters. */
+function similarItems() {
+    const current = currentItem();
+    const { consonants, vowels, numbers } = CHARACTER_SETS;
+    return (current.isNumber ? numbers : [...consonants, ...vowels]).filter(item => item !== current);
+}
+
+function rememberResult(item, stars) {
+    // Read again first: another tab or Clear All Data may have changed it since this page opened.
+    const saved = loadProgress();
+    const updated = withResult(saved, item.char, stars);
+    if (updated !== saved) saveProgress(updated);
+    // If the browser refuses to save, stars still show until the page closes.
+    state.progress = withResult(state.progress, item.char, stars);
+    showStars(characterButton(state.setName, state.index), item);
+}
+
+/** The live meter. Hidden while writing from memory, where it would give hints. */
+function showCoverage() {
+    ui.meter.classList.toggle('is-off', !state.showGuide);
+    const share = state.covered && state.covered.length ? state.coveredCount / state.covered.length : 0;
+    ui.meterBar.style.transform = `scaleX(${share})`;
+    ui.meter.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+}
+
+function showResult(result) {
+    const panel = ui.result;
+    panel.hidden = !result;
+    ui.missedLegend.hidden = !(result && result.missedPart);
+    if (!result) return;
     panel.className = `trace-result rating-${result.rating}`;
     panel.querySelector('.stars').textContent = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
-    panel.querySelector('.message').textContent = feedbackFor(result);
+    panel.querySelector('.feedback').textContent = feedbackFor(result);
+    const verb = result.isFromMemory ? 'written' : 'covered';
     panel.querySelector('.stats').textContent = result.rating === 'empty'
         ? ''
-        : `Letter covered: ${Math.round(result.coverage * 100)}% · On the letter: ${Math.round(result.accuracy * 100)}%`;
+        : `Letter ${verb}: ${Math.round(result.coverage * 100)}% · On the letter: ${Math.round(result.accuracy * 100)}%`;
 }

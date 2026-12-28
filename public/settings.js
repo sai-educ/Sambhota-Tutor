@@ -38,7 +38,7 @@ function saveKey() {
         return;
     }
     if (!isLikelyApiKey(key)) {
-        showFeedback('error', 'That does not look like a Gemini API key. It should start with "AIza".');
+        showFeedback('error', 'That does not look like a Gemini API key. Copy the whole key, without spaces.');
         return;
     }
     if (!storeApiKey(key)) {

@@ -1,5 +1,11 @@
-// Sambhota Tutor - pure helpers for tracing practice (layout and scoring).
+// Sambhota Tutor - pure helpers for tracing practice (layout, scoring and feedback).
 // No DOM access here, so these run in the browser and in Node tests alike.
+// All positions and lengths are fractions of the canvas (0..1), so a trace gets the same
+// score on every screen size. Depends on glyph-geometry.js and shape-match.js.
+
+const traceHelpers = typeof module !== 'undefined' && module.exports
+    ? { ...require('./glyph-geometry.js'), ...require('./shape-match.js') }
+    : { distanceOutside, applyFit };
 
 /** Font size (px) at which glyph metrics are measured before scaling. */
 const REF_FONT_PX = 100;
@@ -7,28 +13,39 @@ const REF_FONT_PX = 100;
 /** A trace needs at least this many ink samples before it is scored. */
 const MIN_INK_SAMPLES = 12;
 
-/** Distance (canvas pixels) between ink samples along a stroke. */
-const SAMPLE_SPACING_PX = 3;
+/** Distance between ink samples along a stroke. */
+const SAMPLE_SPACING = 0.006;
+
+/** How far outside the letter still counts as "on" it. */
+const TOLERANCE = 0.035;
+
+/** Ink this close to the middle of a stroke covers it. Thicker strokes allow their own half-width. */
+const MIN_COVER_RADIUS = 0.03;
+
+/** Name a missed part only when at least this share of the letter was missed there. */
+const MIN_MISSED_SHARE = 0.05;
 
 const RATING_THRESHOLDS = [
     { rating: 'excellent', stars: 3, coverage: 0.85, accuracy: 0.85 },
     { rating: 'good', stars: 2, coverage: 0.6, accuracy: 0.7 }
 ];
 
+const IDENTITY_FIT = Object.freeze({ scale: 1, dx: 0, dy: 0 });
+
 /**
- * Score a trace.
- * - coverage: share of the letter's pixels the learner's ink passed over.
+ * Turn the measurements of a trace into a rating.
+ * - coverage: share of the letter's strokes (measured along their centre) that the ink followed.
  * - accuracy: share of the learner's ink that stayed on (or close to) the letter.
- * @param {{glyphPixels:number, coveredGlyphPixels:number, inkSamples:number, inkSamplesOnGlyph:number}} counts
+ * Writing that is recognised as a different character never earns more than one star.
+ * @param {{coverage:number, accuracy:number, inkSamples:number, isOtherCharacter?:boolean}} measurements
  * @returns {{rating:string, stars:number, coverage:number, accuracy:number}}
  */
-function scoreTrace({ glyphPixels, coveredGlyphPixels, inkSamples, inkSamplesOnGlyph }) {
+function scoreTrace({ coverage, accuracy, inkSamples, isOtherCharacter = false }) {
     if (inkSamples < MIN_INK_SAMPLES) {
         return { rating: 'empty', stars: 0, coverage: 0, accuracy: 0 };
     }
-    const coverage = glyphPixels > 0 ? coveredGlyphPixels / glyphPixels : 0;
-    const accuracy = inkSamplesOnGlyph / inkSamples;
-    const match = RATING_THRESHOLDS.find(t => coverage >= t.coverage && accuracy >= t.accuracy);
+    const match = !isOtherCharacter
+        && RATING_THRESHOLDS.find(t => coverage >= t.coverage && accuracy >= t.accuracy);
     return match
         ? { rating: match.rating, stars: match.stars, coverage, accuracy }
         : { rating: 'keep-practicing', stars: 1, coverage, accuracy };
@@ -64,14 +81,113 @@ function sampleStrokes(strokes, spacing) {
     });
 }
 
-/** A short, specific tip for the learner based on a score. */
-function feedbackFor({ rating, coverage = 0, accuracy = 0 }) {
-    if (rating === 'empty') return 'Trace over the letter first, then press Check.';
-    if (rating === 'excellent') return 'Excellent! Your tracing matches the letter closely.';
+/** Whether a point lies on the letter or within the tolerance around it. */
+function isOnLetter(model, x, y) {
+    return traceHelpers.distanceOutside(model, x, y) <= TOLERANCE;
+}
 
-    const tip = coverage < accuracy
-        ? 'Try to trace the whole letter, including the head line and every part of the body.'
+/** Mark (in `covered`) every centreline point that ink at (x, y) covers. Returns how many are new. */
+function markCovered(model, covered, x, y) {
+    let added = 0;
+    for (let i = 0; i < model.count; i++) {
+        if (covered[i]) continue;
+        const dx = model.x[i] - x;
+        const dy = model.y[i] - y;
+        const reach = Math.max(MIN_COVER_RADIUS, model.radius[i]);
+        if (dx * dx + dy * dy <= reach * reach) {
+            covered[i] = 1;
+            added += 1;
+        }
+    }
+    return added;
+}
+
+/**
+ * Compare strokes with a letter. Writing from memory rarely lands exactly on the letter, so
+ * `fit` (from matchShape) can move and resize it first: the shape counts, not size or place.
+ * @returns {{covered:Uint8Array, coverage:number, accuracy:number, inkSamples:number, fit:object}}
+ */
+function assessTrace(model, strokes, fit = IDENTITY_FIT) {
+    const samples = sampleStrokes(strokes, SAMPLE_SPACING);
+    const covered = new Uint8Array(model.count);
+    let coveredCount = 0;
+    let onLetter = 0;
+    samples.forEach(sample => {
+        const { x, y } = traceHelpers.applyFit(fit, sample);
+        if (isOnLetter(model, x, y)) onLetter += 1;
+        coveredCount += markCovered(model, covered, x, y);
+    });
+    return {
+        covered,
+        coverage: model.count > 0 ? coveredCount / model.count : 0,
+        accuracy: samples.length > 0 ? onLetter / samples.length : 0,
+        inkSamples: samples.length,
+        fit
+    };
+}
+
+/** Name the part of the letter that a centreline point belongs to. */
+function partAt(x, y, bounds, { headY, baseY, vowelPosition }) {
+    const HEAD_LINE_ABOVE = 0.02;
+    const HEAD_LINE_BELOW = 0.06;
+    if (headY !== undefined) {
+        if (y < headY - HEAD_LINE_ABOVE) {
+            return vowelPosition === 'above' ? 'the vowel sign above the letter' : 'the part above the head line';
+        }
+        if (y <= headY + HEAD_LINE_BELOW) return 'the head line';
+        if (y > baseY + HEAD_LINE_ABOVE) {
+            return vowelPosition === 'below' ? 'the vowel sign below the letter' : 'the part below the base line';
+        }
+    }
+    const top = headY === undefined ? bounds.top : headY;
+    const bottom = headY === undefined ? bounds.bottom : Math.min(bounds.bottom, baseY);
+    const vertical = y < (top + bottom) / 2 ? 'upper' : 'lower';
+    const horizontal = x < (bounds.left + bounds.right) / 2 ? 'left' : 'right';
+    return `the ${vertical} ${horizontal} part`;
+}
+
+/**
+ * The part of the letter where most of the missing ink belongs, or null if little is missing.
+ * @param {object} model
+ * @param {Uint8Array} covered from assessTrace
+ * @param {{headY?:number, baseY?:number, vowelPosition?:string}} lines leave empty for numerals
+ */
+function describeMissedPart(model, covered, lines = {}) {
+    const missed = new Map();
+    for (let i = 0; i < model.count; i++) {
+        if (covered[i]) continue;
+        const part = partAt(model.x[i], model.y[i], model.bounds, lines);
+        missed.set(part, (missed.get(part) || 0) + 1);
+    }
+    const [part, count] = [...missed].reduce((most, entry) => (entry[1] > most[1] ? entry : most), [null, 0]);
+    return count >= model.count * MIN_MISSED_SHARE ? part : null;
+}
+
+/**
+ * A short, specific tip for the learner based on a score.
+ * `lookalike` is the character the writing was recognised as, if not the asked-for one.
+ */
+function feedbackFor({ rating, coverage = 0, accuracy = 0, missedPart = null, isFromMemory = false, lookalike = null }) {
+    if (lookalike) {
+        return `This looks more like ${lookalike.char} (${lookalike.label}). Compare your writing with the letter, then try again.`;
+    }
+    if (rating === 'empty') {
+        return isFromMemory
+            ? 'Write the letter first, then press Check.'
+            : 'Trace over the letter first, then press Check.';
+    }
+    if (rating === 'excellent') {
+        return isFromMemory
+            ? 'Excellent! You wrote it from memory.'
+            : 'Excellent! Your tracing matches the letter closely.';
+    }
+    const coverageTip = missedPart
+        ? `Next time, also ${isFromMemory ? 'write' : 'trace'} ${missedPart}.`
+        : 'Try to trace the whole letter, including the head line and every part of the body.';
+    const accuracyTip = isFromMemory
+        ? 'Compare the red ink with the letter to see what to change.'
         : 'Try to keep your strokes inside the letter outline.';
+    const tip = coverage < accuracy ? coverageTip : accuracyTip;
     return rating === 'good' ? `Good work! ${tip}` : `Keep practicing. ${tip}`;
 }
 
@@ -110,5 +226,9 @@ function layoutGlyph(glyph, reference, size, { headRatio, bodyRatio, maxWidthRat
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { REF_FONT_PX, MIN_INK_SAMPLES, SAMPLE_SPACING_PX, scoreTrace, feedbackFor, layoutGlyph, sampleStrokes };
+    module.exports = {
+        REF_FONT_PX, MIN_INK_SAMPLES, SAMPLE_SPACING, TOLERANCE, IDENTITY_FIT,
+        scoreTrace, feedbackFor, layoutGlyph, sampleStrokes, isOnLetter, markCovered,
+        assessTrace, describeMissedPart
+    };
 }

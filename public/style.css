@@ -407,6 +407,9 @@ main {
     display: grid;
     place-items: center;
     overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 .stage canvas {
@@ -531,6 +534,27 @@ main {
     .nav-links a {
         padding-inline: 0.25rem;
         font-size: 0.8rem;
+    }
+}
+
+/* Fingers need more room than a mouse: tablets and phones */
+@media (pointer: coarse) {
+    .nav-links a,
+    .logo,
+    .site-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .settings-icon {
+        height: 44px;
+    }
+}
+
+@media (pointer: coarse) and (min-width: 380px) {
+    .settings-icon {
+        width: 44px;
     }
 }
 

@@ -12,7 +12,7 @@
 /* The two people who made this, side by side */
 .makers {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 15rem));
+    grid-template-columns: repeat(2, minmax(0, 17rem));
     justify-content: center;
     gap: 2rem 1rem;
     padding: 2.5rem 2.25rem;
@@ -50,8 +50,14 @@
     letter-spacing: -0.015em;
 }
 
-.maker .degree {
+.maker .field {
+    margin-top: 0.15rem;
     color: var(--text-soft);
+}
+
+.maker .field span {
+    display: block;
+    white-space: nowrap;
 }
 
 .prose {

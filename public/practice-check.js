@@ -90,8 +90,9 @@ function describeResult(result, { isRemembered, hadHelp }) {
     const feedback = feedbackFor(result);
     if (hadHelp && result.stars >= REMEMBERED_STARS) return 'Good work! You had a look at the letter, so try once more without.';
     if (!isRemembered || state.session) return feedback;
-    const { due } = state.schedule[currentItem().char];
-    return `${feedback} It comes back for review ${describeWait(due, dayNumber(new Date()))}.`;
+    const record = state.schedule[currentItem().char];
+    if (!record) return feedback;      // all data was cleared in another tab
+    return `${feedback} It comes back for review ${describeWait(record.due, dayNumber(new Date()))}.`;
 }
 
 function describeStats(result) {

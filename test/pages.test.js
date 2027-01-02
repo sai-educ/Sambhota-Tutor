@@ -72,7 +72,10 @@ test('images are square WebP files with a description and a size', () => {
     }
 });
 
-test('the About page names both makers', () => {
-    const text = read('about.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    assert.match(text, /Sai Gattupalli PhD Rinchen Khar PhD candidate/);
+test('the About page names both makers and explains what an OER is', () => {
+    const html = read('about.html');
+    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.match(text, /Sai Gattupalli, Ph\.D\. Culturally-responsive Learning Technology/);
+    assert.match(text, /Rinchen Khar Doctoral Candidate, Early Childhood Education/);
+    assert.match(html, /<a href="https:\/\/www\.library\.umass\.edu\/open-educational-resources\/" target="_blank"/);
 });

@@ -198,7 +198,12 @@
     transition: var(--quick);
 }
 
-.clear-chat-btn:hover,
+.clear-chat-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.clear-chat-btn:hover:not(:disabled),
 .icon-btn:hover {
     color: var(--text);
     background: var(--fill);

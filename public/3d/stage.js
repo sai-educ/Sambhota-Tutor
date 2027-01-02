@@ -16,6 +16,9 @@ const TURN_PER_KEY = 0.18;
 const MAX_TILT = 0.7;
 const SWAY = { turn: 0.16, tilt: 0.08 };    // how far the letter leans towards the mouse
 const FOLLOW_SPEED = 7;                     // higher settles sooner
+const RETURN_SPEED = 4;
+const RETURN_AFTER_MS = 1000;               // how long a letter stays the way somebody turned it
+const FULL_TURN = Math.PI * 2;
 const SETTLED = 0.0004;
 const MAX_STEP_S = 0.05;
 const FLOOR = -0.47;
@@ -45,7 +48,8 @@ export function glide(value, target, seconds, speed = FOLLOW_SPEED) {
  * @param {HTMLElement} host the element to fill. What it already holds stays visible until the
  *        first picture is ready, and comes back if 3D drawing fails.
  * @param {{view:{width:number, height:number}, home:{turn:number, tilt:number}}} options
- *        `view` is how much of the scene must fit: a letter's own canvas is 1 wide and 1 high
+ *        `view` is how much of the scene must fit: a letter's own canvas is 1 wide and 1 high.
+ *        `home` is the pose the model goes back to shortly after somebody has turned it
  * @returns the stage. Add things to `model`, call `invalidate` after changing them, and use
  *          `onTick` for movement: it gets the seconds since the last picture, and returns true
  *          while it wants another one
@@ -65,7 +69,8 @@ export function createStage(host, { view, home }) {
     scene.add(keyLight, turntable, floorShadow());
 
     const pose = { ...home };
-    const target = { ...home };
+    const rest = { ...home };
+    const target = { ...home, speed: FOLLOW_SPEED };
     const sway = { turn: 0, tilt: 0 };
     const tickers = [];
     let isVisible = false;
@@ -78,8 +83,8 @@ export function createStage(host, { view, home }) {
     const settlePose = seconds => {
         const turn = target.turn + sway.turn;
         const tilt = target.tilt + sway.tilt;
-        pose.turn = glide(pose.turn, turn, seconds);
-        pose.tilt = glide(pose.tilt, tilt, seconds);
+        pose.turn = glide(pose.turn, turn, seconds, target.speed);
+        pose.tilt = glide(pose.tilt, tilt, seconds, target.speed);
         turntable.rotation.y = pose.turn;
         model.rotation.x = pose.tilt;
         return pose.turn !== turn || pose.tilt !== tilt;
@@ -107,6 +112,13 @@ export function createStage(host, { view, home }) {
         invalidate();
     };
 
+    const goToRest = () => {
+        pose.turn -= Math.round((pose.turn - rest.turn) / FULL_TURN) * FULL_TURN;     // the short way round
+        Object.assign(target, rest, { speed: RETURN_SPEED });
+        Object.assign(sway, { turn: 0, tilt: 0 });
+        invalidate();
+    };
+
     const canvas = renderer.domElement;
     canvas.addEventListener('webglcontextlost', () => host.classList.remove('is-ready'));
     canvas.addEventListener('webglcontextrestored', () => {
@@ -114,7 +126,7 @@ export function createStage(host, { view, home }) {
         invalidate();
     });
     host.append(canvas);
-    bindTurning(canvas, { target, sway, home, invalidate });
+    bindTurning(canvas, { pose, target, sway, goToRest, invalidate });
     new ResizeObserver(fit).observe(host);
     new IntersectionObserver(([entry]) => {
         isVisible = entry.isIntersecting;
@@ -126,53 +138,93 @@ export function createStage(host, { view, home }) {
         model,
         invalidate,
         onTick: tick => tickers.push(tick),
-        /** Turn to a pose; the letter glides there. */
+        /** Turn to a pose and make it the one to go back to; the model glides there. */
         turnTo: ({ turn, tilt }) => {
-            Object.assign(target, { turn, tilt });
-            invalidate();
+            Object.assign(rest, { turn, tilt });
+            goToRest();
         }
     };
 }
 
-/** Drag, arrow keys, and a slight lean towards the mouse. A finger can still scroll the page. */
-function bindTurning(canvas, { target, sway, home, invalidate }) {
-    let drag = null;
-    const limitTilt = tilt => Math.min(Math.max(tilt, -MAX_TILT), MAX_TILT);
+/**
+ * Drag, arrow keys, and a slight lean towards the mouse. A finger can still scroll the page. Once
+ * nobody has turned the model for a moment, it goes back to rest.
+ */
+function bindTurning(canvas, parts) {
+    const { pose, target, sway, goToRest } = parts;
+    let returning = 0;
+    /** Take over from where the model is now, even if it was on its way back. */
+    const startTurning = () => {
+        clearTimeout(returning);
+        if (target.speed !== RETURN_SPEED) return;
+        Object.assign(target, { turn: pose.turn - sway.turn, tilt: pose.tilt - sway.tilt, speed: FOLLOW_SPEED });
+    };
+    const returnSoon = () => {
+        clearTimeout(returning);
+        returning = setTimeout(goToRest, RETURN_AFTER_MS);
+    };
     canvas.tabIndex = 0;
+    bindPointer(canvas, { ...parts, startTurning, returnSoon });
+    bindKeys(canvas, { ...parts, startTurning, returnSoon });
+}
+
+const limitTilt = tilt => Math.min(Math.max(tilt, -MAX_TILT), MAX_TILT);
+
+function bindPointer(canvas, { target, sway, invalidate, startTurning, returnSoon }) {
+    let drag = null;
+    const isDragging = e => drag !== null && drag.pointerId === e.pointerId;
+    const release = e => {
+        if (!isDragging(e)) return;
+        drag = null;
+        returnSoon();
+    };
+    const lean = e => {
+        const box = canvas.getBoundingClientRect();
+        sway.turn = ((e.clientX - box.left) / box.width - 0.5) * 2 * SWAY.turn;
+        sway.tilt = ((e.clientY - box.top) / box.height - 0.5) * 2 * SWAY.tilt;
+        returnSoon();
+    };
     canvas.addEventListener('pointerdown', e => {
-        if (e.button !== 0) return;
-        drag = { x: e.clientX, y: e.clientY, turn: target.turn, tilt: target.tilt };
+        if (e.button !== 0 || drag) return;      // one finger turns it; a second one changes nothing
+        startTurning();
+        drag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, turn: target.turn, tilt: target.tilt };
         canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', e => {
-        if (e.buttons === 0) drag = null;      // released where the page could not see it
-        if (drag) {
+        if (e.buttons === 0) release(e);       // let go where the page could not see it
+        if (isDragging(e)) {
             target.turn = drag.turn + (e.clientX - drag.x) * TURN_PER_PIXEL;
             target.tilt = limitTilt(drag.tilt + (e.clientY - drag.y) * TURN_PER_PIXEL);
-        } else if (e.pointerType === 'mouse' && !prefersStillness()) {
-            const box = canvas.getBoundingClientRect();
-            sway.turn = ((e.clientX - box.left) / box.width - 0.5) * 2 * SWAY.turn;
-            sway.tilt = ((e.clientY - box.top) / box.height - 0.5) * 2 * SWAY.tilt;
+        } else if (!drag && e.pointerType === 'mouse' && !prefersStillness()) {
+            lean(e);
         }
         invalidate();
     });
-    ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => { drag = null; }));
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => canvas.addEventListener(type, release));
     canvas.addEventListener('pointerleave', () => {
         Object.assign(sway, { turn: 0, tilt: 0 });
         invalidate();
     });
+}
+
+function bindKeys(canvas, { target, goToRest, invalidate, startTurning, returnSoon }) {
+    const moves = {
+        ArrowLeft: () => { target.turn -= TURN_PER_KEY; },
+        ArrowRight: () => { target.turn += TURN_PER_KEY; },
+        ArrowUp: () => { target.tilt = limitTilt(target.tilt - TURN_PER_KEY); },
+        ArrowDown: () => { target.tilt = limitTilt(target.tilt + TURN_PER_KEY); }
+    };
     canvas.addEventListener('keydown', e => {
-        const moves = {
-            ArrowLeft: () => { target.turn -= TURN_PER_KEY; },
-            ArrowRight: () => { target.turn += TURN_PER_KEY; },
-            ArrowUp: () => { target.tilt = limitTilt(target.tilt - TURN_PER_KEY); },
-            ArrowDown: () => { target.tilt = limitTilt(target.tilt + TURN_PER_KEY); },
-            Home: () => Object.assign(target, home)
-        };
-        if (!moves[e.key] || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || !(moves[e.key] || e.key === 'Home')) return;
         e.preventDefault();
         e.stopPropagation();          // the letter page moves between letters with the same keys
+        if (e.key === 'Home') {
+            goToRest();
+            return;
+        }
+        startTurning();
         moves[e.key]();
+        returnSoon();
         invalidate();
     });
 }

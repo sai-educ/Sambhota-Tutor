@@ -1,6 +1,6 @@
 # སམ་བྷོ་ཊ Sambhota Tutor
 
-An **Open Education Resource** for learning the Tibetan script: the alphabet, vowel signs and numerals. Built in service of **Open Science** to make Tibetan language education accessible to learners of all ages worldwide.
+An **[Open Education Resource](https://www.library.umass.edu/open-educational-resources/)** for learning the Tibetan script: the alphabet, vowel signs and numerals. Built in service of **Open Science** and **Open Education** to make Tibetan language education accessible to learners of all ages worldwide.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)
@@ -100,7 +100,7 @@ The home page and the letter pages show each consonant as a solid object, drawn 
 - The shape comes from the Tibetan font, and it is cut into strokes along the paths in [`stroke-paths.js`](public/stroke-paths.js).
 - **Look inside a letter** on the home page pulls the strokes apart, shows the line the pen follows, and then checks a sample of unfinished writing. The number of check points and the share that is covered come from the same code that scores a learner's writing.
 
-The 3D view is an extra. It loads after the page, only if the browser supports WebGL 2, and draws only while it is on screen and something moves. Without it, the printed letter is shown. It follows the system setting for reduced motion and can be turned with the arrow keys.
+The 3D view is an extra. It loads after the page, only if the browser supports WebGL 2, and draws only while it is on screen and something moves. Without it, the printed letter is shown. It follows the system setting for reduced motion and can be turned with the arrow keys. A second after it is let go, the letter turns back to the front, the way it is written.
 
 | File | Role |
 | --- | --- |
@@ -196,8 +196,8 @@ Sambhota-Tutor/
 
 ## Authors
 
-- **Sai Gattupalli**, PhD
-- **Rinchen Khar**, PhD candidate
+- **Sai Gattupalli, Ph.D.**, Culturally-responsive Learning Technology
+- **Rinchen Khar**, Doctoral Candidate, Early Childhood Education
 
 ## License
 

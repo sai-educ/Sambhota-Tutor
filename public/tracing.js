@@ -278,6 +278,8 @@ function drawGuidedLetter() {
 // ---------------------------------------------------------------------------
 
 function bindPointerEvents() {
+    // Without this, a long press or quick taps on an iPad start selecting text in the middle of writing.
+    ui.trace.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
     ui.trace.addEventListener('pointerdown', beginStroke);
     ui.trace.addEventListener('pointermove', continueStroke);
     ui.trace.addEventListener('pointerup', endStroke);
@@ -294,7 +296,9 @@ function isPalm(e) {
 
 function beginStroke(e) {
     if (e.pointerType === 'pen') lastPenTime = e.timeStamp;
-    if (!state.isReady || !e.isPrimary || e.button > 0 || isPalm(e)) return;
+    // A stylus always counts, even if the hand holding it touched the screen first.
+    const isExtraFinger = !e.isPrimary && e.pointerType !== 'pen';
+    if (!state.isReady || isExtraFinger || e.button > 0 || isPalm(e)) return;
     if (state.active) {
         if (e.pointerType !== 'pen') return;
         discardStroke();          // the palm touched first; the stylus takes over

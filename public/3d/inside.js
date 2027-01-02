@@ -16,7 +16,7 @@ const WRITING_Z = 0.15;
 
 /** What each step shows. `spread`, `glass`, `numbers` and `checks` go from 0 (off) to 1 (on). */
 const VIEWS = {
-    whole: { spread: 0, glass: 0, numbers: 0, checks: 0, turn: -0.42, tilt: 0.06 },
+    whole: { spread: 0, glass: 0, numbers: 0, checks: 0, turn: 0, tilt: 0 },
     strokes: { spread: 1, glass: 0, numbers: 1, checks: 0, turn: -0.78, tilt: 0.16 },
     path: { spread: 0, glass: 1, numbers: 1, checks: 0, turn: -0.3, tilt: 0.05 },
     check: { spread: 0, glass: 1, numbers: 0, checks: 1, turn: 0.55, tilt: 0.12 }

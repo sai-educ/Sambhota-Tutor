@@ -24,6 +24,11 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshKeyStatus();
 });
 
+// Going back to this page can bring it back as it was, from before the key was saved or removed.
+window.addEventListener('pageshow', e => {
+    if (e.persisted) refreshKeyStatus();
+});
+
 function refreshKeyStatus() {
     const hasKey = isLikelyApiKey(loadStoredApiKey());
     const keyInput = document.getElementById('api-key-input');
@@ -93,6 +98,7 @@ async function sendMessage(text) {
     } catch (error) {
         answer.stop();
         appendMessage('assistant', error.message, { isError: true });
+        if (!input.value) input.value = question;      // so that it can be sent again
     } finally {
         isSending = false;
         setSendingState(false);
@@ -145,6 +151,7 @@ function createLiveAnswer() {
 
 function setSendingState(sending) {
     document.getElementById('send-btn').disabled = sending;
+    document.getElementById('clear-chat-btn').disabled = sending;      // the answer would be lost
     document.getElementById('chat-messages').setAttribute('aria-busy', String(sending));
 }
 

@@ -4,7 +4,7 @@
 import { createStage, prefersStillness } from './stage.js';
 import { createLetter } from './letter.js';
 
-const HOME_POSE = { turn: -0.42, tilt: 0.06 };
+const HOME_POSE = { turn: 0, tilt: 0 };      // from the front, the way it is written
 const FRAME = { width: 0.94, height: 1.06 };
 
 /**

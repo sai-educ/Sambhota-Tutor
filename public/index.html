@@ -9,24 +9,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="home.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="index.html" class="home active" aria-current="page">Home</a></li>
                 <li><a href="learn.html">Learn</a></li>
                 <li><a href="practice.html">Practice</a></li>
                 <li><a href="tutor.html">AI Tutor</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -34,73 +36,136 @@
         </div>
     </nav>
 
-    <main>
-        <section class="hero animate-in">
-            <h1>Welcome to Sambhota Tutor</h1>
-            <div class="tibetan-title" lang="bo">བོད་ཡིག་སློབ་དཔོན།</div>
-            <p>
-                An open education resource for learners of all ages who want to explore
-                the beautiful Tibetan script. Learn the 30 consonants, vowels, and numbers
-                through an interactive, self-paced experience.
-            </p>
-            <div class="btn-group">
-                <a href="learn.html" class="btn btn-primary">Start Learning</a>
-                <a href="about.html" class="btn btn-secondary">Learn More</a>
+    <main id="main" class="home">
+        <section class="hero">
+            <h1>Learn to write Tibetan.</h1>
+            <p class="lead">Watch each letter being written, trace it, then write it from memory. Free and open to everyone.</p>
+            <div class="hero-actions">
+                <a href="practice.html" class="btn btn-primary" id="hero-practice">Practice <span class="tibetan-inline" lang="bo">ཀ</span></a>
+                <a href="learn.html" class="more-link">See all 30 letters</a>
+            </div>
+
+            <div class="stage" id="letter-stage">
+                <span class="stage-fallback" lang="bo">ཀ</span>
+            </div>
+            <div class="hero-caption">
+                <span class="letter-name" id="letter-name">ka</span>
+                <span class="letter-sound" id="letter-sound">k as in "skin" (no puff of air)</span>
+                <span class="stage-note" id="stage-note"></span>
+                <button type="button" class="btn btn-secondary" id="stage-replay" hidden>Write it again</button>
+            </div>
+            <div class="letter-strip" id="letter-strip" role="group" aria-label="Choose a letter"></div>
+        </section>
+
+        <section class="inside is-plain" id="inside" aria-labelledby="inside-title">
+            <div class="inside-heading">
+                <h2 id="inside-title">Look inside a letter.</h2>
+                <p>This is what the app knows about <span class="tibetan-inline inside-letter" lang="bo">ཀ</span>, and how it checks your writing. <span id="inside-hint" hidden>Drag to turn it.</span></p>
+            </div>
+            <div class="stage" id="inside-stage">
+                <span class="stage-fallback inside-letter" lang="bo">ཀ</span>
+            </div>
+            <ol class="inside-steps" id="inside-steps">
+                <li data-view="whole">
+                    <h3>The shape</h3>
+                    <p>It comes straight from a Tibetan typeface, so the letter you trace is the letter you will read in print.</p>
+                </li>
+                <li data-view="strokes">
+                    <h3>The strokes</h3>
+                    <p>Seen from the side, <span class="tibetan-inline inside-letter" lang="bo">ཀ</span> is <strong><span id="inside-strokes">4</span> strokes</strong>, stacked in the order you write them.</p>
+                </li>
+                <li data-view="path">
+                    <h3>The path of the pen</h3>
+                    <p>Inside every stroke runs the line your pen follows. It shows where to start, which way to go and when to lift.</p>
+                </li>
+                <li data-view="check">
+                    <h3>The check</h3>
+                    <p>
+                        Here is an unfinished letter being checked. The app compares it with
+                        <strong><span id="inside-points">369</span> points</strong> along the strokes:
+                        <span class="key good"></span>written, <span class="key missed"></span>still missing.
+                        This one covers <strong><span id="inside-coverage">83</span>%</strong>.
+                    </p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="ways" aria-labelledby="ways-title">
+            <h2 id="ways-title">From the first letter to the first word.</h2>
+            <div class="ways-grid">
+                <a class="way practice" href="practice.html">
+                    <h3>Watch. Trace. Remember.</h3>
+                    <p>Every stroke is checked as you lift the pen. Then the letter disappears, and you write it on your own.</p>
+                    <span class="picture" lang="bo" aria-hidden="true">
+                        <span class="shown">ཁ</span><span class="traced">ཁ</span><span class="remembered">ཁ</span>
+                    </span>
+                </a>
+                <a class="way" href="learn.html">
+                    <h3>30 letters</h3>
+                    <p>How each one sounds, and a real word it lives in.</p>
+                    <span class="picture" lang="bo" aria-hidden="true"><span class="row"><span>ག</span><span>ང</span><span>ཅ</span><span>ཆ</span></span></span>
+                </a>
+                <a class="way" href="learn.html#vowels">
+                    <h3>Vowels and numerals</h3>
+                    <p>Four vowel signs, and the numerals from 0 to 10.</p>
+                    <span class="picture" lang="bo" aria-hidden="true"><span class="row"><span>ཨི</span><span>ཨུ</span><span>༡</span><span>༢</span></span></span>
+                </a>
+                <a class="way" href="practice.html">
+                    <h3>A few minutes a day</h3>
+                    <p>A letter you remember comes back after 1 day, then 3, 7, 16 and 35.</p>
+                    <span class="picture" aria-hidden="true">
+                        <span class="days" id="days"></span>
+                    </span>
+                </a>
+                <a class="way tutor" href="tutor.html">
+                    <h3>Ask the AI tutor</h3>
+                    <p>Optional, with your own free Google key.</p>
+                    <span class="picture" aria-hidden="true">
+                        <span class="bubble question">How do I say hello?</span>
+                        <span class="bubble"><span class="tibetan-inline" lang="bo">བཀྲ་ཤིས་བདེ་ལེགས།</span> tashi delek</span>
+                    </span>
+                </a>
             </div>
         </section>
 
-        <section class="features-grid">
-            <div class="feature-card animate-in">
-                <div class="icon">ཀ</div>
-                <h3>30 Consonants</h3>
-                <p>Master the complete Tibetan alphabet with pronunciation guides and example words.</p>
+        <section class="script-note">
+            <div>
+                <h2>A script with 1,300 years behind it.</h2>
+                <div class="tibetan-subtitle" lang="bo">བོད་ཡིག་གི་སྐོར།</div>
             </div>
-            <div class="feature-card animate-in">
-                <div class="icon">༡༢༣</div>
-                <h3>Numbers</h3>
-                <p>Learn the Tibetan numerals <span class="tibetan-inline">༠</span>-<span class="tibetan-inline">༡༠</span> with their written and spoken forms.</p>
+            <div>
+                <p>
+                    The Tibetan script was developed in the 7th century by Thonmi Sambhota, a minister of
+                    the Tibetan Emperor Songtsen Gampo. Modelled on Indian scripts of the Brahmi family, it
+                    has been used ever since to write the Tibetan language, its literature, philosophy and science.
+                    This tutor is named in honor of its creator.
+                </p>
+                <p><a href="about.html" class="more-link">About this project and who made it</a></p>
             </div>
-            <div class="feature-card animate-in">
-                <div class="icon">ཨི ཨུ ཨེ ཨོ</div>
-                <h3>Vowel Signs</h3>
-                <p>Understand how the four vowel markers modify consonant sounds.</p>
-            </div>
-            <div class="feature-card animate-in">
-                <div class="icon">ཁ</div>
-                <h3>Writing Practice</h3>
-                <p>Watch each letter being written, trace it stroke by stroke, then write it from memory.</p>
-            </div>
-            <div class="feature-card animate-in">
-                <div class="icon">AI</div>
-                <h3>AI Tutor</h3>
-                <p>Optional AI-powered assistant to answer your questions about Tibetan script.</p>
-            </div>
-        </section>
-
-        <section class="about-preview" style="background: var(--bg-light); border-radius: 20px; padding: 3rem; margin-top: 2rem; box-shadow: 0 4px 20px var(--shadow-color);">
-            <div class="section-header">
-                <h2>About Tibetan Script</h2>
-                <div class="tibetan-subtitle">བོད་ཡིག་གི་སྐོར།</div>
-            </div>
-            <p style="text-align: center; max-width: 800px; margin: 0 auto; color: var(--text-light);">
-                The Tibetan script was developed in the 7th century by <strong>Thonmi Sambhota</strong>,
-                a minister of the Tibetan Emperor Songtsen Gampo. Modelled on Indian scripts of the Brahmi family,
-                it has been used for over 1,300 years to write the Tibetan language and preserve
-                vast treasures of Buddhist literature, philosophy, and science. This tutoring system
-                is named in honor of its creator.
-            </p>
         </section>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-            | Created in service of Open Science
-        </p>
-        <p style="margin-top: 0.5rem; font-size: 0.9rem;">
-            <span class="tibetan-inline" lang="bo">བོད་ཡིག་སློབ་སྦྱོང་བྱེད་པར་དགའ་བསུ་ཞུ།</span> Welcome to learning Tibetan script!
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science and open education.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
+
+    <script src="data.js"></script>
+    <script src="glyph-geometry.js"></script>
+    <script src="shape-match.js"></script>
+    <script src="trace-core.js"></script>
+    <script src="ink.js"></script>
+    <script src="stroke-paths.js"></script>
+    <script src="stroke-guide.js"></script>
+    <script src="letter-shapes.js"></script>
+    <script src="stroke-view.js"></script>
+    <script src="glyph-outline.js"></script>
+    <script src="writing-sample.js"></script>
+    <script type="module" src="3d/home.js"></script>
 </body>
 </html>

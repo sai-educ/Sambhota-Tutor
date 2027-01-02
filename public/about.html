@@ -9,24 +9,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="about.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html" class="home">Home</a></li>
                 <li><a href="learn.html">Learn</a></li>
                 <li><a href="practice.html">Practice</a></li>
                 <li><a href="tutor.html">AI Tutor</a></li>
-                <li><a href="about.html" class="active">About</a></li>
+                <li><a href="about.html" class="active" aria-current="page">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -34,129 +36,150 @@
         </div>
     </nav>
 
-    <main>
-        <article class="about-content animate-in">
-            <h1>About Sambhota Tutor</h1>
-            <div class="tibetan-title" lang="bo">སམ་བྷོ་ཊ་སློབ་དཔོན་གྱི་སྐོར།</div>
+    <main id="main">
+        <article class="about-content">
+            <header class="section-header">
+                <h1>About Sambhota Tutor</h1>
+                <div class="tibetan-subtitle" lang="bo">སམ་བྷོ་ཊ་སློབ་དཔོན་གྱི་སྐོར།</div>
+                <p class="lead">A free way to learn the Tibetan script, at your own pace, anywhere in the world.</p>
+            </header>
 
-            <h2>Our Mission</h2>
-            <p>
-                Sambhota Tutor is an <strong>Open Education Resource (OER)</strong> created in service of
-                <strong>Open Science</strong>. Our mission is to make Tibetan script education accessible
-                to learners of all ages and backgrounds, anywhere in the world.
-            </p>
-            <p>
-                This free, open-source tutoring system allows anyone to learn the fundamentals of
-                Tibetan script at their own pace, without barriers of cost or access.
-            </p>
-
-            <h2>Why "Sambhota"?</h2>
-            <p>
-                This project is named after <strong>Thonmi Sambhota</strong> (<span class="tibetan-inline" lang="bo">ཐོན་མི་སམ་བྷོ་ཊ</span>),
-                the 7th-century Tibetan scholar and minister who is credited with creating the Tibetan
-                script.
-            </p>
-            <p>
-                According to Tibetan tradition, Emperor Songtsen Gampo sent Thonmi Sambhota to India,
-                where he studied Sanskrit and Indian scripts. He adapted them into a writing system
-                suited to the Tibetan language, establishing a foundation for Tibetan literature,
-                philosophy, and Buddhist scholarship that continues to this day.
-            </p>
-
-            <h2>What You'll Learn</h2>
-            <ul>
-                <li><strong>30 Consonants</strong> - The complete Tibetan alphabet with Wylie spelling, tone and pronunciation guides</li>
-                <li><strong>4 Vowel Signs</strong> - How vowel markers modify consonant sounds</li>
-                <li><strong>Numbers 0-10</strong> - Tibetan numerals and their spoken forms</li>
-                <li><strong>Example Words</strong> - A real word for every letter</li>
-                <li><strong>Writing Practice</strong> - Watch each letter being written, trace it stroke by stroke, then write it from memory</li>
-            </ul>
-
-            <h2>AI Tutor Feature</h2>
-            <p>
-                Sambhota Tutor includes an optional AI-powered assistant that can answer your questions
-                about Tibetan script, pronunciation, and language basics. This feature uses the
-                <strong>Google Gemini API</strong>, which offers a free tier for personal use.
-            </p>
-            <p>
-                To use the AI tutor:
-            </p>
-            <ol style="margin: 1rem 0 1rem 2rem;">
-                <li>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a></li>
-                <li>Create a free API key</li>
-                <li>Paste it on the <a href="tutor.html">AI Tutor</a> page (or in <a href="settings.html">Settings</a>)</li>
-                <li>Your key is saved only in your browser and is sent only to Google</li>
-            </ol>
-
-            <h2>Open Source</h2>
-            <p>
-                This project is fully open source. You can:
-            </p>
-            <ul>
-                <li>View, modify, and improve the code</li>
-                <li>Use it for educational purposes</li>
-                <li>Deploy your own version</li>
-                <li>Contribute translations or improvements</li>
-            </ul>
-            <p>
-                We welcome contributions from the community, especially from native Tibetan speakers
-                and language educators who can help improve the accuracy and pedagogical value of
-                this resource.
-            </p>
-
-            <h2>Technology</h2>
-            <p>
-                Sambhota Tutor is built with:
-            </p>
-            <ul>
-                <li><strong>Vanilla HTML/CSS/JS</strong> - No heavy frameworks, so pages load fast</li>
-                <li><strong>Node.js & Express</strong> - A small server that only serves the pages</li>
-                <li><strong>Noto Serif Tibetan</strong> and <strong>Jomolhari</strong> - Open Unicode Tibetan fonts</li>
-                <li><strong>Gemini API</strong> - Optional AI tutor, called directly from your browser</li>
-            </ul>
-            <p>
-                The project is designed to be easily deployable on platforms like Vercel, Netlify,
-                or any Node.js hosting service.
-            </p>
-
-            <h2>Acknowledgments</h2>
-            <p>
-                We are grateful to:
-            </p>
-            <ul>
-                <li>The Tibetan language community for preserving this beautiful script</li>
-                <li>Google's Noto project and Christopher J. Fynn (Jomolhari) for open Tibetan fonts</li>
-                <li>The open education and open science communities</li>
-                <li>All contributors and educators who help improve this resource</li>
-            </ul>
-
-            <h2>Contact & Contributing</h2>
-            <p>
-                Found a mistake? Have suggestions? Want to contribute?
-            </p>
-            <ul>
-                <li><a href="https://github.com/sai-educ/Sambhota-Tutor/issues" target="_blank" rel="noopener">Open an issue on GitHub</a></li>
-                <li>Submit a pull request with improvements</li>
-                <li>Help translate the interface into other languages</li>
-            </ul>
-
-            <div style="background: var(--gradient-start); padding: 2rem; border-radius: 12px; margin-top: 2rem; text-align: center;">
-                <p style="font-family: var(--tibetan-font); font-size: 1.8rem; color: var(--primary-color); margin-bottom: 0.5rem;">
-                    བཀྲ་ཤིས་བདེ་ལེགས།
+            <section class="makers tile" aria-labelledby="makers-title">
+                <h2 id="makers-title">Who made this</h2>
+                <p class="makers-note">
+                    Two of us built Sambhota Tutor together, because learners needed a free and open way
+                    to practice reading and writing Tibetan.
                 </p>
-                <p style="color: var(--text-light);">
-                    Tashi Delek! May your learning journey be auspicious.
+                <div class="maker">
+                    <img src="images/sai-gattupalli.webp" width="400" height="400" alt="Portrait of Sai Gattupalli">
+                    <p class="name">Sai Gattupalli, Ph.D.</p>
+                    <p class="field"><span>Culturally-responsive</span> Learning Technology</p>
+                </div>
+                <div class="maker">
+                    <img src="images/rinchen-khar.webp" width="256" height="256" alt="Portrait of Rinchen Khar">
+                    <p class="name">Rinchen Khar</p>
+                    <p class="field"><span>Doctoral Candidate,</span> Early Childhood Education</p>
+                </div>
+            </section>
+
+            <section class="prose tile">
+                <h2>Our mission</h2>
+                <p>
+                    Sambhota Tutor is an
+                    <a href="https://www.library.umass.edu/open-educational-resources/" target="_blank" rel="noopener"><strong>Open Education Resource (OER)</strong></a>
+                    created in service of <strong>Open Science</strong> and <strong>Open Education</strong>. Our mission is to make Tibetan script education accessible
+                    to learners of all ages and backgrounds, anywhere in the world.
                 </p>
-            </div>
+                <p>
+                    This free, open-source tutoring system allows anyone to learn the fundamentals of
+                    Tibetan script at their own pace, without barriers of cost or access.
+                </p>
+
+                <h2>Why "Sambhota"?</h2>
+                <p>
+                    This project is named after <strong>Thonmi Sambhota</strong> (<span class="tibetan-inline" lang="bo">ཐོན་མི་སམ་བྷོ་ཊ</span>),
+                    the 7th-century Tibetan scholar and minister who is credited with creating the Tibetan
+                    script.
+                </p>
+                <p>
+                    According to Tibetan tradition, Emperor Songtsen Gampo sent Thonmi Sambhota to India,
+                    where he studied Sanskrit and Indian scripts. He adapted them into a writing system
+                    suited to the Tibetan language, establishing a foundation for Tibetan literature,
+                    philosophy, and Buddhist scholarship that continues to this day.
+                </p>
+
+                <h2>What you'll learn</h2>
+                <ul>
+                    <li><strong>30 Consonants</strong> - The complete Tibetan alphabet with Wylie spelling, tone and pronunciation guides</li>
+                    <li><strong>4 Vowel Signs</strong> - How vowel markers modify consonant sounds</li>
+                    <li><strong>Numbers 0-10</strong> - Tibetan numerals and their spoken forms</li>
+                    <li><strong>Example Words</strong> - A real word for every letter</li>
+                    <li><strong>Writing Practice</strong> - Watch each letter being written, trace it stroke by stroke, then write it from memory</li>
+                </ul>
+
+                <h2>The AI tutor</h2>
+                <p>
+                    Sambhota Tutor includes an optional AI-powered assistant that can answer your questions
+                    about Tibetan script, pronunciation, and language basics. This feature uses the
+                    <strong>Google Gemini API</strong>, which offers a free tier for personal use.
+                </p>
+                <p>
+                    To use the AI tutor:
+                </p>
+                <ol>
+                    <li>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a></li>
+                    <li>Create a free API key</li>
+                    <li>Paste it on the <a href="tutor.html">AI Tutor</a> page (or in <a href="settings.html">Settings</a>)</li>
+                    <li>Your key is saved only in your browser and is sent only to Google</li>
+                </ol>
+
+                <h2>Open source</h2>
+                <p>
+                    This project is fully open source. You can:
+                </p>
+                <ul>
+                    <li>View, modify, and improve the code</li>
+                    <li>Use it for educational purposes</li>
+                    <li>Deploy your own version</li>
+                    <li>Contribute translations or improvements</li>
+                </ul>
+                <p>
+                    We welcome contributions from the community, especially from native Tibetan speakers
+                    and language educators who can help improve the accuracy and pedagogical value of
+                    this resource.
+                </p>
+
+                <h2>Technology</h2>
+                <p>
+                    Sambhota Tutor is built with:
+                </p>
+                <ul>
+                    <li><strong>Vanilla HTML/CSS/JS</strong> - No heavy frameworks, so pages load fast</li>
+                    <li><strong>Node.js and Express</strong> - A small server that only serves the pages</li>
+                    <li><strong>three.js</strong> - Draws the letters in 3D, from the same strokes you practice</li>
+                    <li><strong>Noto Serif Tibetan</strong> and <strong>Jomolhari</strong> - Open Unicode Tibetan fonts</li>
+                    <li><strong>Gemini API</strong> - Optional AI tutor, called directly from your browser</li>
+                </ul>
+                <p>
+                    The project is designed to be easily deployable on platforms like Vercel, Netlify,
+                    or any Node.js hosting service.
+                </p>
+
+                <h2>Acknowledgments</h2>
+                <p>
+                    We are grateful to:
+                </p>
+                <ul>
+                    <li>The Tibetan language community for preserving this beautiful script</li>
+                    <li>Google's Noto project and Christopher J. Fynn (Jomolhari) for open Tibetan fonts</li>
+                    <li>The three.js authors for their open 3D library</li>
+                    <li>The open education and open science communities</li>
+                    <li>All contributors and educators who help improve this resource</li>
+                </ul>
+
+                <h2>Contact and contributing</h2>
+                <p>
+                    Found a mistake? Have suggestions? Want to contribute?
+                </p>
+                <ul>
+                    <li><a href="https://github.com/sai-educ/Sambhota-Tutor/issues" target="_blank" rel="noopener">Open an issue on GitHub</a></li>
+                    <li>Submit a pull request with improvements</li>
+                    <li>Help translate the interface into other languages</li>
+                </ul>
+            </section>
+
+            <p class="greeting"><span lang="bo">བཀྲ་ཤིས་བདེ་ལེགས།</span> Tashi delek. May your learning go well.</p>
         </article>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-            | Created in service of Open Science
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science and open education.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
 </body>
 </html>

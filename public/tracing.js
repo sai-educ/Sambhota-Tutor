@@ -14,9 +14,9 @@ const FONT_TIMEOUT_MS = 2500;
 const PEN_PRIORITY_MS = 1000;      // ignore the palm for this long after a stylus was used
 const MAX_PIXEL_RATIO = 3;
 const INK_COLORS = {
-    onLetter: '#16A34A',
-    offLetter: '#DC2626',
-    plain: '#8B4513'
+    onLetter: '#248A3D',
+    offLetter: '#E3132B',
+    plain: '#1D1D1F'
 };
 
 const state = {
@@ -278,6 +278,8 @@ function drawGuidedLetter() {
 // ---------------------------------------------------------------------------
 
 function bindPointerEvents() {
+    // Without this, a long press or quick taps on an iPad start selecting text in the middle of writing.
+    ui.trace.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
     ui.trace.addEventListener('pointerdown', beginStroke);
     ui.trace.addEventListener('pointermove', continueStroke);
     ui.trace.addEventListener('pointerup', endStroke);
@@ -294,7 +296,9 @@ function isPalm(e) {
 
 function beginStroke(e) {
     if (e.pointerType === 'pen') lastPenTime = e.timeStamp;
-    if (!state.isReady || !e.isPrimary || e.button > 0 || isPalm(e)) return;
+    // A stylus always counts, even if the hand holding it touched the screen first.
+    const isExtraFinger = !e.isPrimary && e.pointerType !== 'pen';
+    if (!state.isReady || isExtraFinger || e.button > 0 || isPalm(e)) return;
     if (state.active) {
         if (e.pointerType !== 'pen') return;
         discardStroke();          // the palm touched first; the stylus takes over

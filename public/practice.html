@@ -13,21 +13,22 @@
     <link rel="stylesheet" href="practice.css">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html" class="home">Home</a></li>
                 <li><a href="learn.html">Learn</a></li>
-                <li><a href="practice.html" class="active">Practice</a></li>
+                <li><a href="practice.html" class="active" aria-current="page">Practice</a></li>
                 <li><a href="tutor.html">AI Tutor</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -35,10 +36,10 @@
         </div>
     </nav>
 
-    <main>
+    <main id="main">
         <section class="section-header practice-heading">
-            <h2>Practice Writing</h2>
-            <div class="tibetan-subtitle">ཡིག་འབྲི་སྦྱོང་བརྡར།</div>
+            <h1>Practice writing</h1>
+            <div class="tibetan-subtitle" lang="bo">ཡིག་འབྲི་སྦྱོང་བརྡར།</div>
         </section>
 
         <div class="practice-container">
@@ -182,11 +183,14 @@
         </div>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science and open education.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
 
     <script src="data.js"></script>

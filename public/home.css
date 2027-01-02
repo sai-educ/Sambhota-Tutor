@@ -1,0 +1,438 @@
+/* Sambhota Tutor - the home page */
+
+.home {
+    max-width: none;
+    padding: 0 0 5rem;
+}
+
+/* ---------- Opening: a letter being written ---------- */
+
+.hero {
+    padding: clamp(1.5rem, 4.5vh, 3.75rem) 1.5rem 0;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(2.75rem, 7.5vw, 5.25rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.038em;
+}
+
+.hero .lead {
+    max-width: 33rem;
+    margin: 0.9rem auto 0;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    line-height: 1.4;
+    color: var(--text-soft);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1.25rem;
+}
+
+.hero .stage {
+    max-width: 900px;
+    height: clamp(300px, 100vh - 462px, 600px);
+    margin: 0 auto;
+    border-radius: var(--radius-tile);
+}
+
+.hero-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+    min-height: 44px;
+}
+
+.hero-caption .letter-name {
+    font-weight: 600;
+}
+
+.hero-caption .letter-sound,
+.hero-caption .stage-note {
+    color: var(--text-soft);
+}
+
+.hero-caption .stage-note {
+    min-width: 7.5em;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Every letter, one tap away */
+.letter-strip {
+    display: flex;
+    gap: 2px;
+    max-width: 1080px;
+    margin: 0.5rem auto 0;
+    padding: 0.35rem 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 1.75rem calc(100% - 1.75rem), transparent);
+    mask: linear-gradient(90deg, transparent, #000 1.75rem calc(100% - 1.75rem), transparent);
+}
+
+.letter-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.letter-strip button {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 54px;
+    padding-top: 0.3rem;
+    border: 0;
+    border-radius: 14px;
+    font: 400 1.5rem/1 var(--tibetan-font);
+    letter-spacing: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: var(--quick);
+}
+
+.letter-strip button:hover {
+    background: var(--fill-strong);
+}
+
+.letter-strip button[aria-pressed="true"] {
+    color: white;
+    background: var(--text);
+}
+
+/* ---------- Inside a letter: the letter stays while the words scroll past ---------- */
+
+.inside {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0 3rem;
+    max-width: 1180px;
+    margin: clamp(5rem, 14vh, 9rem) auto 0;
+    padding: 0 1.5rem;
+}
+
+.inside-heading {
+    grid-column: 1 / -1;
+    max-width: 44rem;
+    margin-bottom: 1.5rem;
+}
+
+.inside-heading h2,
+.ways h2,
+.script-note h2 {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+}
+
+.inside-heading p {
+    margin-top: 0.6rem;
+    font-size: 1.2rem;
+    color: var(--text-soft);
+}
+
+.inside .stage {
+    position: sticky;
+    top: calc(var(--nav-height) + 1.5rem);
+    height: calc(100vh - var(--nav-height) - 3rem);
+    max-height: 680px;
+    border-radius: var(--radius-tile);
+    background: linear-gradient(#ffffff, #f7f7fa);
+}
+
+.inside-steps {
+    padding: 8vh 0 18vh;
+    list-style: none;
+}
+
+.inside-steps li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 62vh;
+    opacity: 0.28;
+    transition: opacity 0.4s ease;
+}
+
+.inside-steps li.is-current {
+    opacity: 1;
+}
+
+.inside-steps h3 {
+    font-size: 1.75rem;
+}
+
+.inside-steps p {
+    max-width: 24rem;
+    margin-top: 0.6rem;
+    font-size: 1.15rem;
+    color: var(--text-soft);
+}
+
+.inside-steps strong {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.key {
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    margin: 0 0.3em 0 0.1em;
+    border-radius: 50%;
+}
+
+.key.good {
+    background: var(--good-fill);
+}
+
+.key.missed {
+    background: var(--warn-fill);
+}
+
+/* Without 3D there is nothing to scroll past, so the steps simply follow each other */
+.inside.is-plain .inside-steps {
+    padding: 1rem 0;
+}
+
+.inside.is-plain .inside-steps li {
+    min-height: 0;
+    padding: 1rem 0;
+    opacity: 1;
+}
+
+/* ---------- Ways in ---------- */
+
+.ways,
+.script-note {
+    max-width: 1080px;
+    margin: clamp(4rem, 12vh, 8rem) auto 0;
+    padding: 0 1.5rem;
+}
+
+.ways-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.way {
+    display: flex;
+    flex-direction: column;
+    grid-column: span 5;
+    min-height: 250px;
+    padding: 1.75rem 2rem;
+    border-radius: var(--radius-tile);
+    color: var(--text);
+    background: var(--surface);
+    overflow: hidden;
+    transition: var(--quick);
+}
+
+.way:hover {
+    text-decoration: none;
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-3px);
+}
+
+.way h3 {
+    font-size: 1.5rem;
+}
+
+.way p {
+    max-width: 26rem;
+    margin-top: 0.35rem;
+    color: var(--text-soft);
+}
+
+.way .picture {
+    flex: 1;
+    display: grid;
+    align-items: end;
+    margin-top: 1.25rem;
+    font-family: var(--tibetan-font);
+    letter-spacing: 0;
+}
+
+.way.practice {
+    grid-column: span 7;
+    grid-row: span 2;
+}
+
+.way.practice h3 {
+    font-size: 2rem;
+}
+
+/* The same letter three times: shown, traced, remembered */
+.way.practice .picture {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    justify-items: center;
+    font-size: clamp(5rem, 11vw, 9rem);
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.picture .shown {
+    color: var(--text);
+}
+
+.picture .traced {
+    color: transparent;
+    background: linear-gradient(90deg, var(--accent) 50%, var(--line) 50.5%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.picture .remembered {
+    color: var(--fill-strong);
+}
+
+.picture .row {
+    display: flex;
+    justify-content: space-between;
+    font-size: clamp(2.25rem, 4.6vw, 3.25rem);
+    line-height: 1.5;
+}
+
+.way.tutor {
+    grid-column: span 7;
+}
+
+.way.tutor .picture {
+    justify-items: start;
+    font-family: inherit;
+}
+
+.bubble {
+    padding: 0.7rem 1.1rem;
+    border-radius: 20px 20px 20px 6px;
+    background: var(--fill);
+}
+
+.bubble.question {
+    justify-self: end;
+    margin-bottom: 0.5rem;
+    border-radius: 20px 20px 6px 20px;
+    color: white;
+    background: var(--accent);
+}
+
+/* Days until a letter comes back, to scale */
+.days {
+    position: relative;
+    display: block;
+    height: 3.4rem;
+    border-top: 2px solid var(--line);
+    font: 500 0.85rem/1 var(--body-font);
+    color: var(--text-soft);
+}
+
+.days span {
+    position: absolute;
+    left: var(--at);
+    top: -6px;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    transform: translateX(-50%);
+}
+
+.days span::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* ---------- The script ---------- */
+
+.script-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1rem 3rem;
+}
+
+.script-note p {
+    font-size: 1.2rem;
+    color: var(--text-soft);
+}
+
+.script-note p + p {
+    margin-top: 1rem;
+}
+
+@media (max-width: 820px) {
+    .inside {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 1rem;
+    }
+
+    /* The letter keeps the upper half; each step passes below it */
+    .inside .stage {
+        top: calc(var(--nav-height) + 0.5rem);
+        height: 46vh;
+        z-index: 1;
+        box-shadow: 0 16px 24px 8px var(--page);
+    }
+
+    .inside-steps {
+        padding: 2vh 0 6vh;
+    }
+
+    .inside-steps li {
+        min-height: 46vh;
+        justify-content: flex-start;
+        padding-top: 2rem;
+    }
+
+    .way,
+    .way.practice,
+    .way.tutor {
+        grid-column: 1 / -1;
+    }
+
+    .script-note {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        padding-inline: 1rem;
+    }
+
+    .hero .stage {
+        height: clamp(260px, 100vh - 520px, 420px);
+    }
+
+    .hero-caption .letter-sound {
+        flex-basis: 100%;
+        order: 3;
+        font-size: 0.95rem;
+    }
+
+    .letter-strip {
+        margin-inline: -1rem;
+    }
+
+    .ways,
+    .script-note {
+        padding: 0 1rem;
+    }
+
+    .way {
+        min-height: 220px;
+        padding: 1.5rem;
+        border-radius: 22px;
+    }
+}

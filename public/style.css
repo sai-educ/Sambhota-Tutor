@@ -1,35 +1,51 @@
-/* Sambhota Tutor - Styles */
-/* Open Education Resource for Tibetan Script Learning */
+/* Sambhota Tutor - shared styles: colours, type, menu, buttons, tiles and footer.
+   Each page adds its own: home.css, learn.css, practice.css, tutor.css or about.css.
 
-/* Fonts are loaded by fonts.js. Noto Serif Tibetan is the Unicode Tibetan font on Google Fonts
+   Fonts are loaded by fonts.js. Noto Serif Tibetan is the Unicode Tibetan font on Google Fonts
    (there is no "Noto Sans Tibetan"); Jomolhari is a traditional dbu-can font used as a fallback. */
 
 :root {
-    --primary-color: #8B4513;
-    --primary-dark: #5D2E0C;
-    --primary-light: #D4A574;
-    --accent-color: #C9302C;
-    --accent-light: #E67E7A;
-    --bg-color: #FFF8F0;
-    --bg-light: #FFFFFF;
-    --text-color: #2C1810;
-    --text-light: #6B5344;
-    --border-color: #E8DDD4;
-    --shadow-color: rgba(139, 69, 19, 0.1);
-    --gradient-start: #FFF8F0;
-    --gradient-end: #FFE8D4;
+    color-scheme: light;
+
+    /* One family of cool greys, one accent */
+    --page: #f5f5f7;
+    --surface: #ffffff;
+    --fill: #f0f0f3;
+    --fill-strong: #e5e5ea;
+    --line: #d9d9de;
+    --text: #1d1d1f;
+    --text-soft: #6b6b70;
+    --accent: #0071e3;
+    --accent-strong: #0058b9;
+    --accent-tint: #e8f2fd;
+
+    /* Meaning, not decoration: used only for feedback */
+    --good: #1c7430;
+    --good-fill: #34c759;
+    --good-tint: #e6f6ea;
+    --warn: #8a5000;
+    --warn-fill: #ff9f0a;
+    --warn-tint: #fff4e0;
+    --bad: #c4001a;
+    --bad-tint: #fdecee;
+
+    --radius-tile: 28px;
+    --radius-inner: 18px;
+    --radius-field: 12px;
+    --pill: 999px;
+    --shadow-lift: 0 2px 4px rgba(29, 29, 46, 0.04), 0 12px 32px rgba(29, 29, 46, 0.1);
+
+    /* Apple devices use their own San Francisco; everyone else gets Inter. Tibetan fonts follow,
+       so Tibetan words inside English text (e.g. AI answers) render correctly. */
+    --body-font: -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
     --tibetan-font: 'Noto Serif Tibetan', 'Jomolhari', 'Kailasa', 'Microsoft Himalaya', serif;
     --tibetan-line-height: 1.6;
-    /* Only properties that change on hover; "all" makes the browser watch every property */
-    --quick-transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
-        box-shadow 0.2s ease, transform 0.2s ease;
-    /* Tibetan fonts follow Inter so Tibetan words inside English text (e.g. AI answers) render correctly */
-    --heading-font: 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
-    --body-font: 'Inter', 'Noto Serif Tibetan', 'Jomolhari', sans-serif;
-}
 
-[hidden] {
-    display: none !important;
+    /* Only properties that change on hover; "all" makes the browser watch every property */
+    --quick: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+        box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+    --nav-height: 52px;
+    --layer-nav: 10;
 }
 
 * {
@@ -38,791 +54,299 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-height) + 16px);
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
-    font-family: var(--body-font);
-    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
-    color: var(--text-color);
     min-height: 100vh;
-    line-height: 1.6;
+    font: 400 1.0625rem/1.5 var(--body-font);
+    letter-spacing: -0.011em;
+    color: var(--text);
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Navigation */
-body > nav {
-    background: var(--bg-light);
-    padding: 1rem 2rem;
-    box-shadow: 0 2px 10px var(--shadow-color);
+button,
+input {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--accent-strong);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: calc(var(--layer-nav) + 1);
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--pill);
+    color: white;
+    background: var(--accent);
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+/* ---------- Menu ---------- */
+
+.site-nav {
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: var(--layer-nav);
+    background: rgba(250, 250, 252, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(29, 29, 46, 0.08);
 }
 
-body > nav .container {
-    max-width: 1200px;
-    margin: 0 auto;
+.site-nav .container {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 1080px;
+    height: var(--nav-height);
+    margin: 0 auto;
+    padding: 0 1.5rem;
 }
 
 .logo {
-    font-family: var(--tibetan-font);
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--primary-color);
-    text-decoration: none;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.logo:hover {
+    text-decoration: none;
 }
 
 .logo-tibetan {
-    font-family: var(--tibetan-font);
-    font-size: 2rem;
+    padding-top: 0.2em;       /* the vowel sign rises above the letters */
+    font: 700 1.3rem/1.5 var(--tibetan-font);
+    letter-spacing: 0;
+    white-space: nowrap;
 }
 
 .nav-links {
     display: flex;
-    gap: 2rem;
+    gap: 0.25rem;
     list-style: none;
 }
 
 .nav-links a {
-    font-family: var(--heading-font);
-    text-decoration: none;
-    color: var(--text-color);
-    font-weight: 500;
-    font-size: 1rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    transition: var(--quick-transition);
+    display: block;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--pill);
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: var(--quick);
 }
 
-.nav-links a:hover,
+.nav-links a:hover {
+    text-decoration: none;
+    background: rgba(29, 29, 46, 0.06);
+}
+
 .nav-links a.active {
-    background: var(--primary-light);
-    color: var(--primary-dark);
-}
-
-/* Main Content */
-main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem;
-}
-
-/* Hero Section */
-.hero {
-    text-align: center;
-    padding: 4rem 2rem;
-    background: var(--bg-light);
-    border-radius: 20px;
-    margin-bottom: 2rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-}
-
-.hero h1 {
-    font-family: var(--heading-font);
-    font-size: 2.5rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.hero .tibetan-title {
-    font-family: var(--tibetan-font);
-    font-size: 3.5rem;
-    color: var(--primary-dark);
-    margin-bottom: 1rem;
-    line-height: 1.4;
-}
-
-.hero p {
-    font-size: 1.2rem;
-    color: var(--text-light);
-    max-width: 700px;
-    margin: 0 auto 2rem;
-}
-
-/* Buttons */
-.btn {
-    display: inline-block;
-    padding: 1rem 2rem;
-    font-family: var(--heading-font);
-    font-size: 1rem;
     font-weight: 600;
-    text-decoration: none;
-    border-radius: 12px;
-    transition: var(--quick-transition);
+    color: var(--accent-strong);
+}
+
+.settings-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--text);
+    transition: var(--quick);
+}
+
+.settings-icon:hover {
+    background: rgba(29, 29, 46, 0.06);
+}
+
+.settings-icon.active {
+    color: var(--accent-strong);
+}
+
+/* ---------- Page ---------- */
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 5rem;
+}
+
+/* The title of a page */
+.section-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+
+.section-header h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.tibetan-subtitle {
+    margin-top: 0.5rem;
+    font: 400 1.5rem/1.7 var(--tibetan-font);
+    letter-spacing: 0;
+    color: var(--text-soft);
+}
+
+.section-header .lead {
+    max-width: 36rem;
+    margin: 0.75rem auto 0;
+    font-size: 1.2rem;
+    color: var(--text-soft);
+}
+
+.tile {
+    padding: 2.25rem;
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.6rem 1.4rem;
+    border: 0;
+    border-radius: var(--pill);
+    font-weight: 500;
     cursor: pointer;
-    border: none;
+    transition: var(--quick);
+}
+
+.btn:hover {
+    text-decoration: none;
+}
+
+.btn:active {
+    transform: scale(0.97);
 }
 
 .btn-primary {
-    background: var(--primary-color);
     color: white;
+    background: var(--accent);
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px var(--shadow-color);
+    background: var(--accent-strong);
 }
 
 .btn-secondary {
-    background: var(--bg-light);
-    color: var(--primary-color);
-    border: 2px solid var(--primary-color);
+    color: var(--accent-strong);
+    background: var(--accent-tint);
 }
 
 .btn-secondary:hover {
-    background: var(--primary-light);
+    background: color-mix(in srgb, var(--accent) 18%, white);
 }
 
-.btn-group {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-/* Section Headers */
-.section-header {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-
-.section-header h2 {
-    font-family: var(--heading-font);
-    font-size: 2rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.section-header .tibetan-subtitle {
-    font-family: var(--tibetan-font);
-    font-size: 1.8rem;
-    color: var(--text-light);
-}
-
-/* Alphabet Grid */
-.alphabet-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    padding: 1rem;
-    max-width: 640px;
-    margin: 0 auto;
-}
-
-.letter-card {
-    background: var(--bg-light);
-    border-radius: 16px;
-    padding: 1.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: var(--quick-transition);
-    box-shadow: 0 2px 10px var(--shadow-color);
-    text-decoration: none;
-    color: inherit;
-}
-
-.letter-card:hover {
-    transform: translateY(-5px);
-    /* a ring rather than a border, so the letter does not move */
-    box-shadow: 0 0 0 2px var(--primary-light), 0 8px 25px var(--shadow-color);
-}
-
-.letter-card .tibetan {
-    font-family: var(--tibetan-font);
-    font-size: 3rem;
-    color: var(--primary-color);
-    display: block;
-    margin-bottom: 0.25rem;
-    line-height: var(--tibetan-line-height);
-}
-
-.letter-card .romanization {
-    display: block;
-    margin-bottom: 0.25rem;
-    font-family: var(--body-font);
-    font-size: 0.9rem;
-    color: var(--text-light);
+/* A quiet link that leads on */
+.more-link {
     font-weight: 500;
 }
 
-/* Numbers Grid */
-.numbers-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 1.5rem;
-    padding: 1rem;
-}
-
-.number-card {
-    background: var(--bg-light);
-    border-radius: 16px;
-    padding: 1.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: var(--quick-transition);
-    box-shadow: 0 2px 10px var(--shadow-color);
-}
-
-.number-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px var(--shadow-color);
-}
-
-.number-card .tibetan-number {
-    font-family: var(--tibetan-font);
-    font-size: 3.5rem;
-    color: var(--accent-color);
-    display: block;
-    margin-bottom: 0.5rem;
-    line-height: var(--tibetan-line-height);
-}
-
-.number-card .value {
-    font-family: var(--heading-font);
-    font-size: 1.2rem;
-    color: var(--text-color);
-    font-weight: 600;
-}
-
-.number-card .tibetan-word {
-    font-family: var(--tibetan-font);
-    font-size: 1.2rem;
-    color: var(--text-light);
-    margin-top: 0.3rem;
-}
-
-.number-card .pronunciation {
-    font-family: var(--body-font);
-    font-size: 0.85rem;
-    color: var(--text-light);
-    font-style: italic;
-}
-
-/* Letter Detail Page */
-.letter-detail {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 3rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.letter-display {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-
-.letter-display .main-letter {
-    font-family: var(--tibetan-font);
-    font-size: 8rem;
-    color: var(--primary-color);
-    line-height: var(--tibetan-line-height);
-}
-
-.letter-display .romanization {
-    font-family: var(--heading-font);
-    font-size: 2rem;
-    color: var(--text-light);
-    font-weight: 500;
-}
-
-.letter-info {
-    display: grid;
-    gap: 1.5rem;
-}
-
-.info-item {
-    background: var(--gradient-start);
-    padding: 1.5rem;
-    border-radius: 12px;
-    border-left: 4px solid var(--primary-color);
-}
-
-.info-item h3 {
-    font-family: var(--heading-font);
-    font-size: 1rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.info-item p {
-    font-size: 1.1rem;
-    color: var(--text-color);
-}
-
-/* Example word: Tibetan, Wylie, pronunciation and meaning kept apart so each gets the right font */
-.example-word .tibetan-example {
-    font-family: var(--tibetan-font);
-    font-size: 2rem;
-    line-height: var(--tibetan-line-height);
-    color: var(--primary-dark);
-    display: block;
-}
-
-.example-word .example-meta {
-    font-size: 1rem;
-    color: var(--text-light);
-}
-
-.example-word .example-note {
-    margin-top: 0.5rem;
-    font-size: 0.95rem;
-    color: var(--text-light);
-    font-style: italic;
-}
-
-.letter-display .tone-tag {
-    margin-top: 0.5rem;
-}
-
-.vowel-combos {
-    display: flex;
-    gap: 2rem;
-    flex-wrap: wrap;
-    margin-top: 1rem;
-}
-
-.vowel-combo {
-    text-align: center;
-}
-
-.vowel-combo .tibetan {
-    font-family: var(--tibetan-font);
-    font-size: 2.25rem;
-    line-height: var(--tibetan-line-height);
-    color: var(--primary-color);
-    display: block;
-}
-
-.vowel-combo .wylie {
-    font-size: 0.9rem;
-    color: var(--text-light);
-}
-
-.practice-link {
-    display: inline-flex;
-    margin-top: 1.5rem;
-}
-
-/* Tone tags: high and low tone consonants */
-.tone-tag {
+.more-link::after {
+    content: '›';
     display: inline-block;
-    font-family: var(--body-font);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
+    margin-left: 0.3em;
+    transition: transform 0.2s ease;
 }
 
-.tone-tag.tone-high {
-    background: #FCE8E6;
-    color: #9B2C2C;
+.more-link:hover::after {
+    transform: translateX(3px);
 }
 
-.tone-tag.tone-low {
-    background: #E6EEF7;
-    color: #2C4A6B;
-}
+/* ---------- Switch between parts of a page ---------- */
 
-.learn-note {
-    max-width: 640px;
-    margin: 0 auto 1.5rem;
-    color: var(--text-light);
-    font-size: 0.95rem;
-    text-align: center;
-}
-
-/* Tibetan words inside Latin text */
-.tibetan-inline {
-    font-family: var(--tibetan-font);
-    font-size: 1.15em;
-}
-
-/* Vowel and number cards */
-.vowel-card .tibetan-vowel {
-    line-height: var(--tibetan-line-height);
-    display: block;
-}
-
-.vowel-card .vowel-name {
-    font-size: 0.95rem;
-    color: var(--text-color);
-    margin-bottom: 0.25rem;
-}
-
-.number-card .wylie {
-    font-size: 0.8rem;
-    color: var(--text-light);
-}
-
-/* Navigation between letters */
-.letter-nav {
+.tabs,
+.selector-tabs,
+.step-tabs {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-color);
+    gap: 2px;
+    padding: 3px;
+    border-radius: 14px;
+    background: var(--fill-strong);
 }
 
-.letter-nav a {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    text-decoration: none;
-    color: var(--primary-color);
-    font-weight: 500;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    transition: var(--quick-transition);
-}
-
-.letter-nav a:hover {
-    background: var(--primary-light);
-}
-
-.letter-nav a.disabled {
-    opacity: 0.3;
-    pointer-events: none;
-}
-
-.letter-nav .nav-letter {
-    font-family: var(--tibetan-font);
-    font-size: 1.5rem;
-}
-
-/* Progress Bar */
-.progress-container {
-    background: var(--border-color);
-    border-radius: 10px;
-    height: 8px;
-    margin: 1rem 0;
-    overflow: hidden;
-}
-
-.progress-bar {
-    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
-    height: 100%;
-    border-radius: 10px;
-    transition: width 0.5s ease;
-}
-
-.progress-text {
-    text-align: center;
-    font-size: 0.9rem;
-    color: var(--text-light);
-    margin-top: 0.5rem;
-}
-
-/* Vowels Section */
-.vowels-section {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 2rem;
-    margin-top: 2rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-}
-
-.vowels-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1.5rem;
-    margin-top: 1.5rem;
-}
-
-.vowel-card {
-    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
-    border-radius: 12px;
-    padding: 1.5rem;
-    text-align: center;
-    border: 2px solid var(--border-color);
-}
-
-.vowel-card .tibetan-vowel {
-    font-family: var(--tibetan-font);
-    font-size: 3rem;
-    color: var(--accent-color);
-}
-
-.vowel-card .romanization {
-    font-family: var(--heading-font);
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--text-color);
-    margin: 0.5rem 0;
-}
-
-.vowel-card .description {
-    font-size: 0.9rem;
-    color: var(--text-light);
-}
-
-/* AI Tutor Chat */
-.ai-tutor {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 2rem;
-    margin-top: 2rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-}
-
-.chat-container {
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-top: 1rem;
-}
-
-.chat-messages {
-    height: 300px;
-    overflow-y: auto;
-    padding: 1rem;
-    background: var(--gradient-start);
-}
-
-.message {
-    margin-bottom: 1rem;
-    padding: 1rem;
-    border-radius: 12px;
-    max-width: 80%;
-}
-
-.message.user {
-    background: var(--primary-color);
-    color: white;
-    margin-left: auto;
-}
-
-.message.assistant {
-    background: var(--bg-light);
-    border: 1px solid var(--border-color);
-}
-
-.chat-input-container {
-    display: flex;
-    gap: 0.5rem;
-    padding: 1rem;
-    background: var(--bg-light);
-    border-top: 1px solid var(--border-color);
-}
-
-.chat-input-container input {
+.tab-btn,
+.selector-tab,
+.step-tab {
     flex: 1;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-family: var(--body-font);
-    font-size: 1rem;
-}
-
-.chat-input-container input:focus {
-    outline: none;
-    border-color: var(--primary-color);
-}
-
-.chat-input-container button {
-    padding: 0.75rem 1.5rem;
-    background: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-family: var(--heading-font);
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
-
-.chat-input-container button:hover {
-    background: var(--primary-dark);
-}
-
-/* Settings Modal */
-.settings-toggle {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 1rem;
-}
-
-.settings-btn {
-    background: none;
-    border: 1px solid var(--border-color);
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--body-font);
-    color: var(--text-light);
-    transition: var(--quick-transition);
-}
-
-.settings-btn:hover {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-}
-
-.api-settings {
-    background: var(--gradient-start);
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1rem;
-    display: none;
-}
-
-.api-settings.show {
-    display: block;
-}
-
-.api-settings label {
-    display: block;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-}
-
-.api-settings input {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-family: var(--body-font);
-}
-
-.api-settings small {
-    display: block;
-    margin-top: 0.5rem;
-    color: var(--text-light);
-}
-
-.api-settings a {
-    color: var(--primary-color);
-}
-
-/* About Page */
-.about-content {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 3rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-}
-
-.about-content h1 {
-    font-family: var(--heading-font);
-    font-size: 2.5rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.about-content .tibetan-title {
-    font-family: var(--tibetan-font);
-    font-size: 2rem;
-    color: var(--text-light);
-    margin-bottom: 2rem;
-}
-
-.about-content h2 {
-    font-family: var(--heading-font);
-    font-size: 1.5rem;
-    color: var(--primary-color);
-    margin: 2rem 0 1rem;
-}
-
-.about-content p {
-    margin-bottom: 1rem;
-    line-height: 1.8;
-}
-
-.about-content ul {
-    margin: 1rem 0 1rem 2rem;
-}
-
-.about-content li {
-    margin-bottom: 0.5rem;
-}
-
-/* Features Grid */
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
-    margin: 2rem 0;
-}
-
-.feature-card {
-    background: var(--bg-light);
-    border-radius: 16px;
-    padding: 2rem;
-    text-align: center;
-    box-shadow: 0 2px 10px var(--shadow-color);
-    transition: transform 0.3s ease;
-}
-
-.feature-card:hover {
-    transform: translateY(-5px);
-}
-
-.feature-card .icon {
-    font-family: var(--tibetan-font);
-    font-size: 3rem;
-    line-height: var(--tibetan-line-height);
-    margin-bottom: 0.5rem;
-    color: var(--primary-color);
-}
-
-.feature-card h3 {
-    font-family: var(--heading-font);
-    font-size: 1.2rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.feature-card p {
-    color: var(--text-light);
+    min-height: 40px;
+    padding: 0.35rem 0.9rem;
+    border: 0;
+    border-radius: 11px;
     font-size: 0.95rem;
-}
-
-/* Tab Navigation */
-.tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 2px solid var(--border-color);
-    padding-bottom: 0.5rem;
-}
-
-.tab-btn {
-    padding: 0.75rem 1.5rem;
-    background: none;
-    border: none;
-    font-family: var(--heading-font);
-    font-size: 1rem;
     font-weight: 500;
-    color: var(--text-light);
+    white-space: nowrap;
+    color: var(--text);
+    background: transparent;
     cursor: pointer;
-    border-radius: 8px 8px 0 0;
-    transition: var(--quick-transition);
+    transition: var(--quick);
 }
 
-.tab-btn:hover {
-    color: var(--primary-color);
+.tab-btn:hover:not(.active),
+.selector-tab:hover:not(.active),
+.step-tab:hover:not(.active, :disabled) {
+    background: rgba(255, 255, 255, 0.45);
 }
 
-.tab-btn.active {
-    background: var(--primary-light);
-    color: var(--primary-dark);
+.tab-btn.active,
+.selector-tab.active,
+.step-tab.active {
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(29, 29, 46, 0.14);
 }
 
 .tab-content {
@@ -833,874 +357,215 @@ main {
     display: block;
 }
 
-/* Footer */
-footer {
-    text-align: center;
-    padding: 2rem;
-    margin-top: 3rem;
-    color: var(--text-light);
-    border-top: 1px solid var(--border-color);
+/* ---------- Tibetan inside English ---------- */
+
+.tibetan-inline {
+    font-family: var(--tibetan-font);
+    font-size: 1.15em;
+    letter-spacing: 0;
 }
 
-footer a {
-    color: var(--primary-color);
-    text-decoration: none;
-}
-
-footer a:hover {
-    text-decoration: underline;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    /* Two short rows that scroll away, so the letter and canvas get the screen */
-    body > nav {
-        position: static;
-        padding: 0.5rem 1rem;
-    }
-
-    body > nav .container {
-        flex-wrap: wrap;
-        gap: 0.25rem;
-    }
-
-    .nav-links {
-        order: 1;
-        width: 100%;
-        gap: 0;
-        justify-content: space-between;
-    }
-
-    .nav-links a {
-        display: block;
-        padding: 0.4rem 0.5rem;
-        font-size: 0.9rem;
-        white-space: nowrap;
-    }
-
-    .tabs {
-        justify-content: center;
-    }
-
-    .tab-btn {
-        padding: 0.6rem 0.75rem;
-        font-size: 0.9rem;
-    }
-
-    .hero h1 {
-        font-size: 1.8rem;
-    }
-
-    .hero .tibetan-title {
-        font-size: 2.5rem;
-    }
-
-    .alphabet-grid {
-        gap: 0.5rem;
-        padding: 0.5rem 0;
-    }
-
-    .letter-card {
-        padding: 0.75rem 0.25rem;
-    }
-
-    .letter-card .tibetan {
-        font-size: 2.25rem;
-    }
-
-    .letter-detail {
-        padding: 1.5rem;
-    }
-
-    .letter-display .main-letter {
-        font-size: 5rem;
-    }
-
-    .btn-group {
-        flex-direction: column;
-        align-items: center;
-    }
-}
-
-/* Animation */
-/* Moves but does not fade, so the content can be read from the very first frame */
-@keyframes slideIn {
-    from {
-        transform: translateY(8px);
-    }
-    to {
-        transform: translateY(0);
-    }
-}
-
-.animate-in {
-    animation: slideIn 0.2s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-in {
-        animation: none;
-    }
-
-    * {
-        transition: none !important;
-    }
-}
-
-/* Loading State */
-.loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    color: var(--text-light);
-}
-
-.loading::after {
-    content: '';
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--border-color);
-    border-top-color: var(--primary-color);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-/* Settings Icon in Nav */
-.settings-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    border-radius: 8px;
-    color: var(--text-light);
-    text-decoration: none;
-    transition: var(--quick-transition);
-}
-
-.settings-icon:hover,
-.settings-icon.active {
-    background: var(--primary-light);
-    color: var(--primary-dark);
-}
-
-/* Back Link */
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    text-decoration: none;
-    color: var(--primary-color);
-    margin-bottom: 1.5rem;
-    font-weight: 500;
-    transition: color 0.3s ease;
-}
-
-.back-link:hover {
-    color: var(--primary-dark);
-}
-
-/* Setup Section - AI Tutor Page */
-.setup-section {
-    margin-bottom: 2rem;
-}
-
-.setup-card {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 2rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
+/* Tibetan letters hang from their head line, so beside English they need to sit a little lower */
+.btn .tibetan-inline,
+.nav-letter,
+.nav-arrow .char {
     position: relative;
+    top: 0.18em;
+    line-height: 1;
 }
 
-.setup-badge {
+/* High and low tone consonants */
+.tone-tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+}
+
+.tone-tag::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+}
+
+.tone-tag.tone-high::before {
+    transform: translateY(-0.25em);
+    background: currentColor;
+}
+
+.tone-tag.tone-low::before {
+    transform: translateY(0.12em);
+}
+
+/* ---------- A 3D letter; see 3d/stage.js ---------- */
+
+.stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.stage canvas {
     position: absolute;
-    top: -12px;
-    left: 2rem;
-    background: var(--accent-color);
-    color: white;
-    padding: 0.4rem 1rem;
-    border-radius: 20px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;      /* a finger turns the letter sideways and still scrolls the page */
+    transition: opacity 0.4s ease;
+}
+
+.stage canvas:active {
+    cursor: grabbing;
+}
+
+.stage canvas:focus-visible {
+    outline-offset: -4px;
+}
+
+.stage-fallback {
+    font: 700 clamp(9rem, 24vw, 15rem)/1.5 var(--tibetan-font);
+    letter-spacing: 0;
+    transition: opacity 0.3s ease;
+}
+
+.stage.is-ready canvas {
+    opacity: 1;
+}
+
+.stage.is-ready .stage-fallback {
+    opacity: 0;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+    border-top: 1px solid var(--line);
     font-size: 0.85rem;
-    font-weight: 600;
+    color: var(--text-soft);
 }
 
-.setup-card h3 {
-    font-family: var(--heading-font);
-    font-size: 1.5rem;
-    color: var(--primary-color);
-    margin: 0.5rem 0 1rem;
-}
-
-.setup-card > p {
-    color: var(--text-light);
-    margin-bottom: 1.5rem;
-}
-
-/* API Key Status */
-.api-key-status {
-    margin-bottom: 1.5rem;
-}
-
-.status-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-weight: 500;
-}
-
-.status-indicator.not-configured {
-    background: #FEF3C7;
-    color: #92400E;
-}
-
-.status-indicator.configured {
-    background: #D1FAE5;
-    color: #065F46;
-}
-
-.remove-key-btn {
-    background: none;
-    border: none;
-    color: inherit;
-    text-decoration: underline;
-    cursor: pointer;
-    margin-left: 0.5rem;
-    font-size: 0.85rem;
-}
-
-/* Setup Steps */
-.setup-steps {
+.site-footer .container {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.site-footer nav {
+    display: flex;
     gap: 1.5rem;
 }
 
-.step {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-}
-
-.step-number {
-    width: 32px;
-    height: 32px;
-    background: var(--primary-color);
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    flex-shrink: 0;
-}
-
-.step-content {
-    flex: 1;
-}
-
-.step-content strong {
-    display: block;
-    font-size: 1.1rem;
-    color: var(--text-color);
-    margin-bottom: 0.25rem;
-}
-
-.step-content p {
-    color: var(--text-light);
-    font-size: 0.95rem;
-}
-
-/* API Input Group */
-.api-input-group {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-}
-
-.api-input-group input {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    border: 2px solid var(--border-color);
-    border-radius: 8px;
-    font-family: var(--body-font);
-    font-size: 1rem;
-}
-
-.api-input-group input:focus {
-    outline: none;
-    border-color: var(--primary-color);
-}
-
-.api-key-feedback {
-    margin-top: 0.5rem;
-    font-size: 0.9rem;
-}
-
-.api-key-feedback .success {
-    color: #065F46;
-}
-
-.api-key-feedback .error {
-    color: #DC2626;
-}
-
-/* Chat Section - Enhanced */
-.chat-section {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 0;
-    box-shadow: 0 4px 20px var(--shadow-color);
-    overflow: hidden;
-}
-
-.chat-section .chat-container {
-    border: none;
-    border-radius: 0;
-    margin-top: 0;
-}
-
-.chat-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.5rem;
-    background: var(--primary-color);
-    color: white;
-}
-
-.chat-header h3 {
-    margin: 0;
-    font-size: 1.1rem;
-}
-
-.clear-chat-btn {
-    background: rgba(255,255,255,0.2);
-    border: none;
-    padding: 0.5rem;
-    border-radius: 6px;
-    cursor: pointer;
-    color: white;
-    transition: background 0.3s ease;
-}
-
-.clear-chat-btn:hover {
-    background: rgba(255,255,255,0.3);
-}
-
-.chat-section .chat-messages {
-    height: 350px;
-}
-
-.message-content {
-    line-height: 1.6;
-}
-
-.message-content ul {
-    margin: 0.5rem 0 0 1rem;
-}
-
-.chat-section .chat-input-container {
-    padding: 1rem;
-}
-
-.chat-section .chat-input-container input {
-    flex: 1;
-    padding: 0.875rem 1rem;
-}
-
-.chat-section .chat-input-container button {
-    padding: 0.875rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.chat-section .chat-input-container button:disabled {
-    background: var(--border-color);
-    cursor: not-allowed;
-}
-
-.chat-disabled-notice {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem;
-    background: #FEF3C7;
-    color: #92400E;
-    font-size: 0.9rem;
-}
-
-/* Loading Dots Animation */
-.loading-dots::after {
-    content: '';
-    animation: dots 1.5s steps(4, end) infinite;
-}
-
-@keyframes dots {
-    0%, 20% { content: ''; }
-    40% { content: '.'; }
-    60% { content: '..'; }
-    80%, 100% { content: '...'; }
-}
-
-/* Example Questions */
-.examples-section {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 1.5rem 2rem;
-    margin-top: 2rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-}
-
-.examples-section h3 {
-    font-family: var(--heading-font);
-    font-size: 1rem;
-    color: var(--text-light);
-    margin-bottom: 1rem;
-}
-
-.example-questions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-
-.example-btn {
-    background: var(--gradient-start);
-    border: 1px solid var(--border-color);
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-family: var(--body-font);
-    font-size: 0.9rem;
-    color: var(--text-color);
-    cursor: pointer;
-    transition: var(--quick-transition);
-}
-
-.example-btn:hover {
-    background: var(--primary-light);
-    border-color: var(--primary-color);
-}
-
-/* Instructions Page */
-.instructions-content {
-    background: var(--bg-light);
-    border-radius: 20px;
-    padding: 3rem;
-    box-shadow: 0 4px 20px var(--shadow-color);
-}
-
-.instructions-content h1 {
-    font-family: var(--heading-font);
-    font-size: 2rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.instructions-content .tibetan-title {
-    font-family: var(--tibetan-font);
-    font-size: 1.5rem;
-    color: var(--text-light);
-    margin-bottom: 2rem;
-}
-
-.info-banner {
-    display: flex;
-    gap: 1rem;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 2rem;
-}
-
-.info-banner svg {
-    flex-shrink: 0;
-    color: #3B82F6;
-}
-
-.info-banner strong {
-    display: block;
-    color: #1E40AF;
-    margin-bottom: 0.25rem;
-}
-
-.info-banner p {
-    color: #1E3A8A;
-    margin: 0;
-    font-size: 0.95rem;
-}
-
-.instruction-section {
-    margin-bottom: 2rem;
-}
-
-.instruction-section h2 {
-    font-family: var(--heading-font);
-    font-size: 1.3rem;
-    color: var(--primary-color);
-    margin-bottom: 1rem;
-}
-
-.instruction-card {
-    background: var(--gradient-start);
-    border-radius: 12px;
-    padding: 1.5rem;
-}
-
-.instruction-card .note {
-    font-size: 0.9rem;
-    color: var(--text-light);
-    font-style: italic;
-}
-
-.step-visual {
-    margin: 1.5rem 0;
-}
-
-.visual-box {
-    background: var(--bg-light);
-    border: 2px dashed var(--border-color);
-    border-radius: 8px;
-    padding: 1.5rem;
-    text-align: center;
-}
-
-.visual-label {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--text-light);
-    margin-bottom: 0.75rem;
-}
-
-.fake-button {
-    display: inline-block;
-    background: #4285F4;
-    color: white;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    font-weight: 500;
-}
-
-.options-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1rem;
-    margin: 1.5rem 0;
-}
-
-.option {
-    background: var(--bg-light);
-    border: 2px solid var(--border-color);
-    border-radius: 12px;
-    padding: 1.5rem;
-    position: relative;
-}
-
-.option.recommended {
-    border-color: var(--primary-color);
-}
-
-.option-badge {
-    position: absolute;
-    top: -10px;
-    left: 1rem;
-    background: var(--primary-color);
-    color: white;
-    padding: 0.2rem 0.75rem;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.option h4 {
-    font-size: 1rem;
-    color: var(--text-color);
-    margin-bottom: 0.5rem;
-}
-
-.option p {
-    font-size: 0.9rem;
-    color: var(--text-light);
-    margin: 0;
-}
-
-.info-note {
-    background: #FEF3C7;
-    border-radius: 8px;
-    padding: 1rem;
-    font-size: 0.9rem;
-    color: #92400E;
-}
-
-.key-example {
-    background: var(--bg-light);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 1rem;
-    margin: 1rem 0;
-    text-align: center;
-}
-
-.key-example code {
-    font-family: monospace;
-    font-size: 1.1rem;
-    color: var(--primary-color);
-    word-break: break-all;
-}
-
-.key-example .key-note {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--text-light);
-    margin-top: 0.5rem;
-}
-
-.warning-note {
-    display: flex;
-    gap: 1rem;
-    background: #FEF2F2;
-    border: 1px solid #FECACA;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-top: 1rem;
-}
-
-.warning-note svg {
-    flex-shrink: 0;
-    color: #DC2626;
-}
-
-.warning-note strong {
-    display: block;
-    color: #991B1B;
-    margin-bottom: 0.25rem;
-}
-
-.warning-note p {
-    color: #7F1D1D;
-    margin: 0;
-    font-size: 0.9rem;
-}
-
-.final-step {
-    text-align: center;
-    margin: 1.5rem 0;
-}
-
-.faq-section {
-    margin-top: 3rem;
-    border-top: 1px solid var(--border-color);
-    padding-top: 2rem;
-}
-
-.faq-section h2 {
-    font-family: var(--heading-font);
-    font-size: 1.5rem;
-    color: var(--primary-color);
-    margin-bottom: 1.5rem;
-}
-
-.faq-item {
-    margin-bottom: 1.5rem;
-}
-
-.faq-item h4 {
-    font-size: 1.05rem;
-    color: var(--text-color);
-    margin-bottom: 0.5rem;
-}
-
-.faq-item p {
-    color: var(--text-light);
-    line-height: 1.7;
-    margin: 0;
-}
-
-.help-section {
-    background: var(--gradient-start);
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-top: 2rem;
-}
-
-.help-section h3 {
-    font-size: 1.1rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.help-section ul {
-    margin: 0.75rem 0 0 1.5rem;
-}
-
-.help-section a {
-    color: var(--primary-color);
-}
-
-/* Settings Page */
-.settings-container {
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-.settings-section {
-    background: var(--bg-light);
-    border-radius: 16px;
-    padding: 1.5rem 2rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 2px 10px var(--shadow-color);
-}
-
-.settings-section h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--heading-font);
-    font-size: 1.1rem;
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-}
-
-.settings-description {
-    color: var(--text-light);
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
-}
-
-.settings-item {
-    margin-top: 1rem;
-}
-
-.settings-item label {
-    display: block;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-}
-
-.input-with-button {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.input-with-button input {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-family: var(--body-font);
-    font-size: 1rem;
-}
-
-.input-with-button input:focus {
-    outline: none;
-    border-color: var(--primary-color);
-}
-
-.toggle-visibility {
-    background: var(--gradient-start);
-    border: 1px solid var(--border-color);
-    padding: 0.75rem;
-    border-radius: 8px;
-    cursor: pointer;
-    color: var(--text-light);
-}
-
-.toggle-visibility:hover {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-}
-
-.settings-actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
-.btn-small {
-    padding: 0.5rem 1rem;
-    font-size: 0.9rem;
-}
-
-.btn-danger {
-    background: #DC2626;
-    color: white;
-}
-
-.btn-danger:hover {
-    background: #B91C1C;
-}
-
-.settings-help {
-    margin-top: 0.75rem;
-    font-size: 0.9rem;
-}
-
-.settings-help a {
-    color: var(--primary-color);
-}
-
-.settings-feedback {
-    margin-top: 1rem;
-}
-
-.settings-feedback .success {
-    color: #065F46;
-    background: #D1FAE5;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-.settings-feedback .error {
-    color: #DC2626;
-    background: #FEE2E2;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-/* Responsive adjustments for new pages */
-@media (max-width: 768px) {
-    .setup-card {
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+    .site-nav .container {
+        gap: 0.25rem;
+        padding: 0 1rem;
+    }
+
+    .logo-name {
+        display: none;
+    }
+
+    .nav-links {
+        gap: 0;
+    }
+
+    .nav-links a {
+        padding: 0.8rem 0.55rem;
+        white-space: nowrap;
+    }
+
+    main {
+        padding: 2.25rem 1rem 4rem;
+    }
+
+    .section-header {
+        margin-bottom: 1.75rem;
+    }
+
+    .tile {
         padding: 1.5rem;
+        border-radius: 22px;
+    }
+}
+
+/* The logo leads home as well, so the narrowest phones can do without this link */
+@media (max-width: 480px) {
+    .nav-links .home {
+        display: none;
+    }
+}
+
+@media (max-width: 379px) {
+    .nav-links a {
+        padding-inline: 0.36rem;
+        font-size: 0.85rem;
     }
 
-    .api-input-group {
-        flex-direction: column;
+    .settings-icon {
+        width: 30px;
+    }
+}
+
+@media (max-width: 339px) {
+    .site-nav .container {
+        padding-inline: 0.75rem;
     }
 
-    .options-grid {
-        grid-template-columns: 1fr;
+    .logo-tibetan {
+        font-size: 1.1rem;
     }
 
-    .instructions-content {
-        padding: 1.5rem;
+    .nav-links a {
+        padding-inline: 0.25rem;
+        font-size: 0.8rem;
+    }
+}
+
+/* Fingers need more room than a mouse: tablets and phones */
+@media (pointer: coarse) {
+    .nav-links a,
+    .logo,
+    .site-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
     }
 
-    .instructions-content h1 {
-        font-size: 1.5rem;
+    .settings-icon {
+        height: 44px;
+    }
+}
+
+@media (pointer: coarse) and (min-width: 380px) {
+    .settings-icon {
+        width: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 
-    .info-banner {
-        flex-direction: column;
-    }
-
-    .settings-section {
-        padding: 1.25rem;
-    }
-
-    .settings-actions {
-        flex-direction: column;
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
     }
 }

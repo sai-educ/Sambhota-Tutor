@@ -12,10 +12,10 @@ const STROKE_FIT = { tolerance: 0.01, share: 0.97 };
 const PEN_TO_STROKE_RATIO = 1.3;   // a little wider than the stroke, then trimmed to the letter
 const ROUND_PEN = 1;               // numerals have even strokes, so they get a pen without contrast
 const GUIDE_COLORS = {
-    missed: 'rgba(217, 119, 6, 0.75)',
-    guideFill: 'rgba(139, 69, 19, 0.18)',
-    guideOutline: 'rgba(139, 69, 19, 0.55)',
-    guideLine: '#E2D3C5'
+    missed: 'rgba(255, 149, 0, 0.8)',
+    guideFill: 'rgba(29, 29, 46, 0.1)',
+    guideOutline: 'rgba(29, 29, 46, 0.38)',
+    guideLine: '#D9D9DE'
 };
 
 const glyphCache = new Map();      // character -> { layout, model, pen, paths, penWidths }

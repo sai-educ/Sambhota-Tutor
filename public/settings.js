@@ -14,6 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('clear-data-btn').addEventListener('click', clearAllData);
 });
 
+// Going back to this page can bring it back as it was, with a key that has been changed since.
+window.addEventListener('pageshow', e => {
+    if (e.persisted) document.getElementById('api-key').value = loadStoredApiKey();
+});
+
 function showFeedback(kind, text) {
     const feedback = document.getElementById('api-feedback');
     const span = document.createElement('span');

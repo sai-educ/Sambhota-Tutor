@@ -1,6 +1,6 @@
 # སམ་བྷོ་ཊ Sambhota Tutor
 
-An **Open Education Resource** for learning the Tibetan script: the alphabet, vowel signs and numerals. Built in service of **Open Science** to make Tibetan language education accessible to learners of all ages worldwide.
+An **[Open Education Resource](https://www.library.umass.edu/open-educational-resources/)** for learning the Tibetan script: the alphabet, vowel signs and numerals. Built in service of **Open Science** and **Open Education** to make Tibetan language education accessible to learners of all ages worldwide.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)
@@ -11,6 +11,7 @@ Sambhota Tutor is a free, interactive tutoring system for learning the Tibetan w
 
 ### Features
 
+- **Letters in 3D**: every consonant is built as a solid object from its real strokes. Watch it being written, turn it by hand, and take it apart on the home page
 - **30 consonants** in the traditional ཀ་ཁ (ka-kha) chart order, each with its Wylie spelling, tone class (high or low), a pronunciation hint and an example word
 - **4 vowel signs**, shown on ཨ and on ཀ, with their Tibetan names (གི་གུ, ཞབས་ཀྱུ, འགྲེང་བུ, ན་རོ)
 - **Numerals ༠-༡༠** with the written number word, Wylie spelling and pronunciation
@@ -92,6 +93,30 @@ How it works (pure functions, tested in Node):
 | [`review.js`](public/review.js) | Plans today's practice and when each letter comes back |
 | [`ink.js`](public/ink.js) | Smooth curves and pen width |
 
+## Letters in 3D
+
+The home page and the letter pages show each consonant as a solid object, drawn with [three.js](https://threejs.org). Nothing in it is a separate model or an imitation:
+
+- The shape comes from the Tibetan font, and it is cut into strokes along the paths in [`stroke-paths.js`](public/stroke-paths.js).
+- **Look inside a letter** on the home page pulls the strokes apart, shows the line the pen follows, and then checks a sample of unfinished writing. The number of check points and the share that is covered come from the same code that scores a learner's writing.
+
+The 3D view is an extra. It loads after the page, only if the browser supports WebGL 2, and draws only while it is on screen and something moves. Without it, the printed letter is shown. It follows the system setting for reduced motion and can be turned with the arrow keys. A second after it is let go, the letter turns back to the front, the way it is written.
+
+| File | Role |
+| --- | --- |
+| [`glyph-outline.js`](public/glyph-outline.js) | Cuts the picture of a letter into strokes and finds their outlines |
+| [`writing-sample.js`](public/writing-sample.js) | The sample writing that is checked on the home page |
+| [`3d/letter.js`](public/3d/letter.js) | Builds the solid letter: ink, glass, pen lines and numbers |
+| [`3d/stage.js`](public/3d/stage.js) | Light, camera, shadow, and turning by mouse, touch or keyboard |
+| [`3d/writer.js`](public/3d/writer.js) | A letter that is written stroke by stroke |
+| [`3d/inside.js`](public/3d/inside.js) | "Look inside a letter" |
+
+three.js is kept in [`public/vendor`](public/vendor), cut down to the parts the app uses, because the security policy allows only the site's own scripts. To update it, or to use another part of it, edit [`scripts/three-entry.js`](scripts/three-entry.js) and run:
+
+```bash
+npm run build:three
+```
+
 ## Using the AI Tutor
 
 The AI tutor uses Google's Gemini API, which has a free tier.
@@ -142,7 +167,14 @@ Sambhota-Tutor/
 │   ├── picker.js         # Practice page: choosing a character
 │   ├── review.js         # When each letter comes back, saved in the browser
 │   ├── progress.js       # Best stars, saved in the browser
-│   └── style.css         # Styles
+│   ├── glyph-outline.js  # Cuts a letter into strokes for the 3D view
+│   ├── writing-sample.js # Sample writing for "Look inside a letter"
+│   ├── 3d/               # The letters in 3D (see "Letters in 3D")
+│   ├── vendor/           # three.js, cut down to what the app uses
+│   ├── images/           # Photos, as WebP
+│   ├── style.css         # Shared styles: colours, menu, buttons, tiles
+│   └── home.css, learn.css, practice.css, tutor.css, about.css  # Styles of single pages
+├── scripts/              # Builds the three.js file
 └── test/                 # node:test tests (npm test)
 ```
 
@@ -157,18 +189,25 @@ Sambhota-Tutor/
 
 - **Frontend:** vanilla HTML, CSS and JavaScript
 - **Server:** Node.js and Express (static files only)
+- **3D:** three.js
 - **Fonts:** Noto Serif Tibetan, Jomolhari, Inter (Google Fonts)
 - **AI:** Google Gemini API (optional, called from the browser)
 - **Tests:** Node's built-in test runner
 
+## Authors
+
+- **Sai Gattupalli, Ph.D.**, Culturally-responsive Learning Technology
+- **Rinchen Khar**, Doctoral Candidate, Early Childhood Education
+
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE). three.js is also under the MIT License; see [its license](public/vendor/three.LICENSE.txt).
 
 ## Acknowledgments
 
 - **Thonmi Sambhota**, creator of the Tibetan script (7th century)
 - **Google Noto** and **Christopher J. Fynn** (Jomolhari) for open Tibetan fonts
+- The **three.js authors** for their open 3D library
 - **[Hanzi Writer](https://github.com/chanind/hanzi-writer)** and **[Inkstone](https://github.com/skishore/inkstone)**, whose stroke-by-stroke checks and fading help inspired the writing practice (ideas only; no code was copied)
 - The **open education community** for promoting accessible learning
 

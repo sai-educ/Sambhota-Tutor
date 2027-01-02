@@ -9,24 +9,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="tutor.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html" class="home">Home</a></li>
                 <li><a href="learn.html">Learn</a></li>
                 <li><a href="practice.html">Practice</a></li>
                 <li><a href="tutor.html">AI Tutor</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon active" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon active" aria-current="page" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -34,93 +36,73 @@
         </div>
     </nav>
 
-    <main>
-        <section class="section-header animate-in">
-            <h2>Settings</h2>
-            <div class="tibetan-subtitle">སྒྲིག་འགོད།</div>
+    <main id="main" class="narrow">
+        <section class="section-header">
+            <h1>Settings</h1>
+            <div class="tibetan-subtitle" lang="bo">སྒྲིག་འགོད།</div>
         </section>
 
-        <div class="settings-container">
-            <!-- API Key Section -->
-            <section class="settings-section">
-                <h3>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
-                    </svg>
-                    API Key
-                </h3>
-                <p class="settings-description">
-                    Your Gemini API key for the AI Tutor. It is saved only in this browser and is sent only
-                    to Google when you ask a question. Our server never sees it.
+        <!-- AI tutor key -->
+        <section class="settings-section tile">
+            <h2>AI tutor key</h2>
+            <p class="settings-description">
+                Your Gemini API key for the AI Tutor. It is saved only in this browser and is sent only
+                to Google when you ask a question. Our server never sees it.
+            </p>
+
+            <div class="settings-item">
+                <label for="api-key">Gemini API key</label>
+                <div class="field-row">
+                    <input type="password" id="api-key" placeholder="Enter your API key" autocomplete="off">
+                    <button type="button" id="toggle-key-btn" class="icon-btn" title="Show/hide key" aria-label="Show or hide key">
+                        <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+                <div class="settings-actions">
+                    <button type="button" id="save-key-btn" class="btn btn-primary">Save key</button>
+                    <button type="button" id="remove-key-btn" class="btn btn-secondary">Remove key</button>
+                </div>
+                <p class="settings-help">
+                    <a href="instructions.html">Need help getting an API key?</a>
                 </p>
+            </div>
 
-                <div class="settings-item">
-                    <label for="api-key">Gemini API Key</label>
-                    <div class="input-with-button">
-                        <input type="password" id="api-key" placeholder="Enter your API key" autocomplete="off">
-                        <button type="button" id="toggle-key-btn" class="toggle-visibility" title="Show/hide key" aria-label="Show or hide key">
-                            <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                        </button>
-                    </div>
-                    <div class="settings-actions">
-                        <button type="button" id="save-key-btn" class="btn btn-primary btn-small">Save Key</button>
-                        <button type="button" id="remove-key-btn" class="btn btn-secondary btn-small">Remove Key</button>
-                    </div>
-                    <p class="settings-help">
-                        <a href="instructions.html">Need help getting an API key?</a>
-                    </p>
-                </div>
+            <div id="api-feedback" class="settings-feedback" aria-live="polite"></div>
+        </section>
 
-                <div id="api-feedback" class="settings-feedback" aria-live="polite"></div>
-            </section>
+        <!-- About Section -->
+        <section class="settings-section tile">
+            <h2>About this app</h2>
+            <div class="settings-item">
+                <p><strong>Sambhota Tutor</strong> v1.1.0</p>
+                <p>An Open Education Resource for learning Tibetan script.</p>
+                <p class="settings-links"><a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a> <a href="about.html">Learn more</a></p>
+            </div>
+        </section>
 
-            <!-- About Section -->
-            <section class="settings-section">
-                <h3>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                    </svg>
-                    About
-                </h3>
-                <div class="settings-item">
-                    <p><strong>Sambhota Tutor</strong> v1.1.0</p>
-                    <p>An Open Education Resource for learning Tibetan script.</p>
-                    <p style="margin-top: 1rem;">
-                        <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a> |
-                        <a href="about.html">Learn more</a>
-                    </p>
-                </div>
-            </section>
-
-            <!-- Data Section -->
-            <section class="settings-section">
-                <h3>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    </svg>
-                    Data Management
-                </h3>
-                <p class="settings-description">
-                    Remove everything Sambhota Tutor has saved in this browser: your API key, your practice stars and your review plan.
-                </p>
-                <div class="settings-item">
-                    <button type="button" id="clear-data-btn" class="btn btn-danger btn-small">Clear All Data</button>
-                </div>
-            </section>
-        </div>
+        <!-- Data Section -->
+        <section class="settings-section tile">
+            <h2>Saved data</h2>
+            <p class="settings-description">
+                Remove everything Sambhota Tutor has saved in this browser: your API key, your practice stars and your review plan.
+            </p>
+            <div class="settings-item">
+                <button type="button" id="clear-data-btn" class="btn btn-danger">Clear all data</button>
+            </div>
+        </section>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science and open education.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
 
     <script src="gemini.js"></script>

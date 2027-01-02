@@ -9,24 +9,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="learn.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="learn.html" class="active">Learn</a></li>
+                <li><a href="index.html" class="home">Home</a></li>
+                <li><a href="learn.html" class="active" aria-current="page">Learn</a></li>
                 <li><a href="practice.html">Practice</a></li>
                 <li><a href="tutor.html">AI Tutor</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -34,74 +36,83 @@
         </div>
     </nav>
 
-    <main>
-        <a href="learn.html" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--primary-color); margin-bottom: 1rem;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-            Back to all letters
-        </a>
-
-        <!-- Progress Bar -->
-        <div class="progress-container">
-            <div class="progress-bar" id="progress-bar"></div>
+    <main id="main" class="letter-page">
+        <div class="letter-top">
+            <a href="learn.html">‹ All letters</a>
+            <div class="progress-container" aria-hidden="true">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p class="progress-text" id="progress-text" aria-live="polite">Letter 1 of 30</p>
         </div>
-        <p class="progress-text" id="progress-text" aria-live="polite">Letter 1 of 30</p>
 
-        <section class="letter-detail animate-in" id="letter-detail">
+        <section class="letter-detail" id="letter-detail">
             <div class="letter-display">
-                <span class="main-letter" id="main-letter" lang="bo">ཀ</span>
-                <div class="romanization" id="romanization">ka</div>
-                <span class="tone-tag tone-high" id="tone">high tone</span>
+                <div class="stage" id="letter-stage">
+                    <span class="stage-fallback" id="main-letter" lang="bo">ཀ</span>
+                </div>
+                <p class="stage-note" id="stage-note">&nbsp;</p>
+                <div class="letter-actions">
+                    <a href="practice.html" class="btn btn-primary" id="practice-link">Practice writing this letter</a>
+                    <button type="button" class="btn btn-secondary" id="stage-replay" hidden>Write it again</button>
+                </div>
             </div>
 
             <div class="letter-info">
                 <div class="info-item">
-                    <h3>How it sounds</h3>
+                    <div class="letter-name">
+                        <h1 id="romanization">ka</h1>
+                        <span class="tone-tag tone-high" id="tone">high tone</span>
+                    </div>
                     <p id="sound">k as in "skin" (no puff of air)</p>
                 </div>
                 <div class="info-item example-word">
-                    <h3>Example word</h3>
+                    <h2>In a word</h2>
                     <span class="tibetan-example" id="example-tibetan" lang="bo">ཀ་བ</span>
                     <p class="example-meta" id="example-meta">ka ba · say "kawa" · pillar</p>
                     <p class="example-note" id="example-note" hidden></p>
                 </div>
+                <div class="info-item">
+                    <h2>With vowels</h2>
+                    <div class="vowel-combos" id="vowel-combinations"></div>
+                </div>
             </div>
-
-            <div class="info-item" style="margin-top: 1.5rem;">
-                <h3>With vowels</h3>
-                <div class="vowel-combos" id="vowel-combinations"></div>
-            </div>
-
-            <a href="practice.html" class="btn btn-primary practice-link" id="practice-link">Practice writing this letter</a>
-
-            <nav class="letter-nav" aria-label="Letter navigation">
-                <a href="#" id="prev-letter" class="disabled">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M15 18l-6-6 6-6"/>
-                    </svg>
-                    <span>Previous</span>
-                    <span class="nav-letter" id="prev-letter-display"></span>
-                </a>
-                <a href="#" id="next-letter">
-                    <span class="nav-letter" id="next-letter-display"></span>
-                    <span>Next</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M9 18l6-6-6-6"/>
-                    </svg>
-                </a>
-            </nav>
         </section>
+
+        <nav class="letter-nav" aria-label="Other letters">
+            <a href="#" id="prev-letter" class="disabled">
+                <span aria-hidden="true">‹</span>
+                <span class="nav-letter" id="prev-letter-display" lang="bo"></span>
+                <span>Previous</span>
+            </a>
+            <a href="#" id="next-letter">
+                <span>Next</span>
+                <span class="nav-letter" id="next-letter-display" lang="bo"></span>
+                <span aria-hidden="true">›</span>
+            </a>
+        </nav>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
 
     <script src="data.js"></script>
+    <script src="glyph-geometry.js"></script>
+    <script src="shape-match.js"></script>
+    <script src="trace-core.js"></script>
+    <script src="ink.js"></script>
+    <script src="stroke-paths.js"></script>
+    <script src="stroke-guide.js"></script>
+    <script src="letter-shapes.js"></script>
+    <script src="stroke-view.js"></script>
+    <script src="glyph-outline.js"></script>
     <script src="letter.js"></script>
+    <script type="module" src="3d/letter-page.js"></script>
 </body>
 </html>

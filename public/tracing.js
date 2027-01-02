@@ -14,9 +14,9 @@ const FONT_TIMEOUT_MS = 2500;
 const PEN_PRIORITY_MS = 1000;      // ignore the palm for this long after a stylus was used
 const MAX_PIXEL_RATIO = 3;
 const INK_COLORS = {
-    onLetter: '#16A34A',
-    offLetter: '#DC2626',
-    plain: '#8B4513'
+    onLetter: '#248A3D',
+    offLetter: '#E3132B',
+    plain: '#1D1D1F'
 };
 
 const state = {

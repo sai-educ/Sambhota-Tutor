@@ -9,24 +9,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="learn.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="learn.html" class="active">Learn</a></li>
+                <li><a href="index.html" class="home">Home</a></li>
+                <li><a href="learn.html" class="active" aria-current="page">Learn</a></li>
                 <li><a href="practice.html">Practice</a></li>
                 <li><a href="tutor.html">AI Tutor</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -34,17 +36,17 @@
         </div>
     </nav>
 
-    <main>
-        <section class="section-header animate-in">
-            <h2>Learn Tibetan Script</h2>
-            <div class="tibetan-subtitle">བོད་ཡིག་སློབ་སྦྱོང་།</div>
+    <main id="main">
+        <section class="section-header">
+            <h1>Learn the script</h1>
+            <div class="tibetan-subtitle" lang="bo">བོད་ཡིག་སློབ་སྦྱོང་།</div>
         </section>
 
         <!-- Tabs -->
         <div class="tabs" role="tablist">
-            <button class="tab-btn active" data-tab="alphabet" role="tab" aria-selected="true">Alphabet (<span class="tibetan-inline">ཀ་ཁ</span>)</button>
-            <button class="tab-btn" data-tab="vowels" role="tab" aria-selected="false">Vowels (<span class="tibetan-inline">དབྱངས</span>)</button>
-            <button class="tab-btn" data-tab="numbers" role="tab" aria-selected="false">Numbers (<span class="tibetan-inline">གྲངས་ཀ</span>)</button>
+            <button class="tab-btn active" data-tab="alphabet" role="tab" aria-selected="true">Alphabet</button>
+            <button class="tab-btn" data-tab="vowels" role="tab" aria-selected="false">Vowels</button>
+            <button class="tab-btn" data-tab="numbers" role="tab" aria-selected="false">Numbers</button>
         </div>
 
         <!-- Alphabet Tab -->
@@ -52,7 +54,7 @@
             <p class="learn-note">
                 The 30 consonants are read in rows of four, left to right, just like the traditional
                 <span class="tibetan-inline">ཀ་ཁ</span> (ka-kha) chart. Every letter carries a built-in
-                "a" sound. Click a letter to read how it is pronounced and see an example word.
+                "a" sound. Choose a letter to see it written, read how it sounds, and meet it in a word.
             </p>
             <p class="learn-note">
                 <span class="tone-tag tone-high">high tone</span> and
@@ -87,21 +89,23 @@
             </div>
         </div>
 
-        <!-- AI Tutor Prompt -->
-        <section style="background: var(--bg-light); border-radius: 20px; padding: 2rem; margin-top: 2rem; box-shadow: 0 4px 20px var(--shadow-color); text-align: center;">
-            <h3 style="font-family: var(--heading-font); color: var(--primary-color); margin-bottom: 0.5rem;">Have Questions?</h3>
-            <p style="color: var(--text-light); margin-bottom: 1rem;">
-                Use our AI Tutor to ask questions about Tibetan script, pronunciation, and more.
-            </p>
-            <a href="tutor.html" class="btn btn-primary">Go to AI Tutor</a>
+        <section class="ask-strip tile">
+            <div>
+                <h2>Have a question?</h2>
+                <p>Ask the AI tutor about the script, pronunciation or a word.</p>
+            </div>
+            <a href="tutor.html" class="btn btn-secondary">Open AI Tutor</a>
         </section>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
 
     <script src="data.js"></script>

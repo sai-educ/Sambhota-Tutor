@@ -16,6 +16,7 @@ function showLetter(order) {
     renderVowelCombinations(letter);
     renderProgress(order);
     renderNavigation(order);
+    document.dispatchEvent(new CustomEvent('letterchange'));
 }
 
 /** Go to another letter without reloading the page. The address and Back button still work. */

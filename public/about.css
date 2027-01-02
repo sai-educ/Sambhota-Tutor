@@ -1,0 +1,112 @@
+/* Sambhota Tutor - the About page */
+
+.about-content {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.about-content .section-header {
+    margin-bottom: 2rem;
+}
+
+/* The two people who made this, side by side */
+.makers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 15rem));
+    justify-content: center;
+    gap: 2rem 1rem;
+    padding: 2.5rem 2.25rem;
+    text-align: center;
+}
+
+.makers h2,
+.makers .makers-note {
+    grid-column: 1 / -1;
+}
+
+.makers h2 {
+    font-size: 1.75rem;
+}
+
+.makers .makers-note {
+    max-width: 34rem;
+    margin: -1.25rem auto 0;
+    color: var(--text-soft);
+}
+
+.maker img {
+    display: block;
+    width: min(176px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0 auto 1rem;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.maker .name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.maker .degree {
+    color: var(--text-soft);
+}
+
+.prose {
+    margin-top: 1rem;
+}
+
+.prose h2 {
+    margin: 2.25rem 0 0.75rem;
+    font-size: 1.5rem;
+}
+
+.prose h2:first-child {
+    margin-top: 0;
+}
+
+.prose p + p,
+.prose p + ul,
+.prose p + ol,
+.prose ul + p,
+.prose ol + p {
+    margin-top: 0.9rem;
+}
+
+.prose ul,
+.prose ol {
+    padding-left: 1.25rem;
+}
+
+.prose li {
+    margin-bottom: 0.4rem;
+}
+
+.prose li::marker {
+    color: var(--text-soft);
+}
+
+.greeting {
+    margin-top: 3rem;
+    text-align: center;
+    color: var(--text-soft);
+}
+
+.greeting [lang="bo"] {
+    display: block;
+    font: 700 2.25rem/1.7 var(--tibetan-font);
+    letter-spacing: 0;
+    color: var(--text);
+}
+
+@media (max-width: 480px) {
+    .makers {
+        padding: 2rem 1rem;
+    }
+
+    .maker .name {
+        font-size: 1.05rem;
+    }
+}

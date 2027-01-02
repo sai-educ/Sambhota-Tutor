@@ -9,24 +9,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="fonts.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="tutor.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>བོད</text></svg>">
 </head>
 <body>
-    <nav>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
         <div class="container">
-            <a href="index.html" class="logo">
-                <span class="logo-tibetan">སམ་བྷོ་ཊ</span>
-                Sambhota
+            <a href="index.html" class="logo" aria-label="Sambhota Tutor, home">
+                <span class="logo-tibetan" lang="bo">སམ་བྷོ་ཊ</span>
+                <span class="logo-name">Sambhota</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html" class="home">Home</a></li>
                 <li><a href="learn.html">Learn</a></li>
                 <li><a href="practice.html">Practice</a></li>
-                <li><a href="tutor.html" class="active">AI Tutor</a></li>
+                <li><a href="tutor.html" class="active" aria-current="page">AI Tutor</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <a href="settings.html" class="settings-icon" title="Settings">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <a href="settings.html" class="settings-icon" title="Settings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
@@ -34,182 +36,165 @@
         </div>
     </nav>
 
-    <main>
-        <a href="tutor.html" class="back-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
+    <main id="main" class="narrow">
+        <a href="tutor.html" class="back-link">‹ AI Tutor</a>
+
+        <section class="section-header">
+            <h1>Get your free API key</h1>
+            <div class="tibetan-subtitle">API གསང་ལྡེ་ཇི་ལྟར་ལེན་དགོས།</div>
+        </section>
+
+        <div class="note-box tile">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
-            Back to AI Tutor
-        </a>
+            <div>
+                <strong>What is an API key?</strong>
+                <p>An API key is like a password that lets this app talk to Google's AI on your behalf. Google offers a free tier, and your key is saved only in your browser.</p>
+            </div>
+        </div>
 
-        <article class="instructions-content animate-in">
-            <h1>How to Get Your Free API Key</h1>
-            <div class="tibetan-title">API གསང་ལྡེ་ཇི་ལྟར་ལེན་དགོས།</div>
+        <section class="instruction-section tile">
+            <h2>1. Go to Google AI Studio</h2>
+            <p>Click the button below to open Google AI Studio in a new tab:</p>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn btn-primary">
+                Open Google AI Studio
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+            </a>
+            <p class="note">You'll need to sign in with your Google account (Gmail).</p>
+        </section>
 
-            <div class="info-banner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        <section class="instruction-section tile">
+            <h2>2. Create a new API key</h2>
+            <p>Once you're in Google AI Studio, look for the <strong>“Create API key”</strong> button.</p>
+
+            <div class="sample"><span class="fake-button">+ Create API key</span></div>
+        </section>
+
+        <section class="instruction-section tile">
+            <h2>3. Choose “Create API key in new project”</h2>
+            <p>When asked about projects, you have two options:</p>
+
+            <div class="options">
+                <div class="option recommended">
+                    <p class="badge">Recommended</p>
+                    <h3>Create API key in new project</h3>
+                    <p>Choose this if you see "no projects available" or if this is your first time. Google will automatically create a new project for you.</p>
+                </div>
+                <div class="option">
+                    <h3>Use existing project</h3>
+                    <p>Only choose this if you already have a Google Cloud project you want to use.</p>
+                </div>
+            </div>
+
+            <div class="note-box">
+                <p><strong>Don't have any projects?</strong> That is normal. Just select "Create API key in new project" and Google will set everything up for you automatically.</p>
+            </div>
+        </section>
+
+        <section class="instruction-section tile">
+            <h2>4. Copy your API key</h2>
+            <p>After Google creates your key, you'll see it displayed on screen. It will look something like this:</p>
+
+            <div class="sample">
+                <code>AQ.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</code>
+                <span class="caption">Your key will be different. Older keys start with "AIza" and may still work.</span>
+            </div>
+
+            <p><strong>Click the copy button</strong> next to your key to copy it to your clipboard.</p>
+
+            <div class="note-box warning">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
                 </svg>
                 <div>
-                    <strong>What is an API Key?</strong>
-                    <p>An API key is like a password that lets this app talk to Google's AI on your behalf. Google offers a free tier, and your key is saved only in your browser.</p>
+                    <strong>Keep your key private</strong>
+                    <p>Don't share your API key publicly or commit it to GitHub. Treat it like a password.</p>
                 </div>
             </div>
+        </section>
 
-            <section class="instruction-section">
-                <h2>Step 1: Go to Google AI Studio</h2>
-                <div class="instruction-card">
-                    <p>Click the button below to open Google AI Studio in a new tab:</p>
-                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn btn-primary" style="margin: 1rem 0;">
-                        Open Google AI Studio
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 0.5rem;">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                            <polyline points="15 3 21 3 21 9"></polyline>
-                            <line x1="10" y1="14" x2="21" y2="3"></line>
-                        </svg>
-                    </a>
-                    <p class="note">You'll need to sign in with your Google account (Gmail).</p>
-                </div>
-            </section>
+        <section class="instruction-section tile">
+            <h2>5. Paste it in Sambhota Tutor</h2>
+            <p>Go back to the AI Tutor page and paste your key in the input field:</p>
 
-            <section class="instruction-section">
-                <h2>Step 2: Create a New API Key</h2>
-                <div class="instruction-card">
-                    <p>Once you're in Google AI Studio, look for the <strong>"Create API Key"</strong> button.</p>
-
-                    <div class="step-visual">
-                        <div class="visual-box">
-                            <span class="visual-label">Click this button:</span>
-                            <div class="fake-button">+ Create API key</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="instruction-section">
-                <h2>Step 3: Choose "Create API key in new project"</h2>
-                <div class="instruction-card">
-                    <p>When asked about projects, you have two options:</p>
-
-                    <div class="options-grid">
-                        <div class="option recommended">
-                            <div class="option-badge">Recommended</div>
-                            <h4>Create API key in new project</h4>
-                            <p>Choose this if you see "no projects available" or if this is your first time. Google will automatically create a new project for you.</p>
-                        </div>
-                        <div class="option">
-                            <h4>Use existing project</h4>
-                            <p>Only choose this if you already have a Google Cloud project you want to use.</p>
-                        </div>
-                    </div>
-
-                    <div class="info-note">
-                        <strong>Don't have any projects?</strong> That's completely normal! Just select "Create API key in new project" and Google will set everything up for you automatically.
-                    </div>
-                </div>
-            </section>
-
-            <section class="instruction-section">
-                <h2>Step 4: Copy Your API Key</h2>
-                <div class="instruction-card">
-                    <p>After Google creates your key, you'll see it displayed on screen. It will look something like this:</p>
-
-                    <div class="key-example">
-                        <code>AQ.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</code>
-                        <span class="key-note">Your key will be different. Older keys start with "AIza" and may still work.</span>
-                    </div>
-
-                    <p><strong>Click the copy button</strong> next to your key to copy it to your clipboard.</p>
-
-                    <div class="warning-note">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                            <line x1="12" y1="9" x2="12" y2="13"></line>
-                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
-                        <div>
-                            <strong>Keep your key private!</strong>
-                            <p>Don't share your API key publicly or commit it to GitHub. Treat it like a password.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="instruction-section">
-                <h2>Step 5: Paste in Sambhota Tutor</h2>
-                <div class="instruction-card">
-                    <p>Go back to the AI Tutor page and paste your key in the input field:</p>
-
-                    <div class="final-step">
-                        <a href="tutor.html" class="btn btn-primary">
-                            Go to AI Tutor
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 0.5rem;">
-                                <path d="M5 12h14M12 5l7 7-7 7"/>
-                            </svg>
-                        </a>
-                    </div>
-
-                    <p class="note">A new key can take a minute to start working. Your key is stored only in your browser. We never see or store it on our servers.</p>
-                </div>
-            </section>
-
-            <section class="faq-section">
-                <h2>Frequently Asked Questions</h2>
-
-                <div class="faq-item">
-                    <h4>Is this really free?</h4>
-                    <p>Yes. Google offers a free tier for the Gemini API that is enough for personal learning. If you reach the free limit, the tutor asks you to wait a minute; you are not charged unless you set up billing on your Google account.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h4>Why do I need my own API key?</h4>
-                    <p>Each person having their own key ensures the service remains free and sustainable. If we used a shared key, it would quickly hit usage limits and cost money to maintain.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h4>Is my data safe?</h4>
-                    <p>Your API key stays in your browser's local storage. Your questions go directly to Google's servers, not ours. We don't collect or see your conversations.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h4>What does Google do with my questions?</h4>
-                    <p>Google's terms for the free tier say that Google may use your questions and the AI's answers to improve its products, and that people at Google may read them. Please don't type personal or private information into the AI tutor. (In the European Economic Area, Switzerland and the UK, Google applies its paid-service data terms instead.)</p>
-                </div>
-
-                <div class="faq-item">
-                    <h4>Is there an age limit?</h4>
-                    <p>Yes. Google requires you to be 18 or older to use the Gemini API. Younger learners can use the Learn and Practice pages, which need no key or account.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h4>What if I see "no projects available"?</h4>
-                    <p>That's fine! Just click "Create API key in new project" and Google will automatically create a project for you. You don't need to set up anything on Google Cloud Platform beforehand.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h4>Can I use this key for other projects?</h4>
-                    <p>Yes! Once you have a Gemini API key, you can use it for any project that supports the Gemini API.</p>
-                </div>
-            </section>
-
-            <div class="help-section">
-                <h3>Still having trouble?</h3>
-                <p>If you're stuck, try these resources:</p>
-                <ul>
-                    <li><a href="https://ai.google.dev/gemini-api/docs/api-key" target="_blank" rel="noopener">Google's official API key guide</a></li>
-                    <li><a href="https://github.com/sai-educ/Sambhota-Tutor/issues" target="_blank" rel="noopener">Open an issue on our GitHub</a></li>
-                </ul>
+            <div>
+                <a href="tutor.html" class="btn btn-primary">
+                    Open AI Tutor
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
             </div>
-        </article>
+
+            <p class="note">A new key can take a minute to start working. Your key is stored only in your browser. We never see or store it on our servers.</p>
+        </section>
+
+        <section class="faq-section tile">
+            <h2>Questions</h2>
+
+            <div class="faq-item">
+                <h3>Is this really free?</h3>
+                <p>Yes. Google offers a free tier for the Gemini API that is enough for personal learning. If you reach the free limit, the tutor asks you to wait a minute; you are not charged unless you set up billing on your Google account.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Why do I need my own API key?</h3>
+                <p>Each person having their own key ensures the service remains free and sustainable. If we used a shared key, it would quickly hit usage limits and cost money to maintain.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Is my data safe?</h3>
+                <p>Your API key stays in your browser's local storage. Your questions go directly to Google's servers, not ours. We don't collect or see your conversations.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>What does Google do with my questions?</h3>
+                <p>Google's terms for the free tier say that Google may use your questions and the AI's answers to improve its products, and that people at Google may read them. Please don't type personal or private information into the AI tutor. (In the European Economic Area, Switzerland and the UK, Google applies its paid-service data terms instead.)</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Is there an age limit?</h3>
+                <p>Yes. Google requires you to be 18 or older to use the Gemini API. Younger learners can use the Learn and Practice pages, which need no key or account.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>What if I see "no projects available"?</h3>
+                <p>That's fine! Just click "Create API key in new project" and Google will automatically create a project for you. You don't need to set up anything on Google Cloud Platform beforehand.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Can I use this key for other projects?</h3>
+                <p>Yes! Once you have a Gemini API key, you can use it for any project that supports the Gemini API.</p>
+            </div>
+        </section>
+
+        <section class="help-section tile">
+            <h2>Still having trouble?</h2>
+            <p>If you're stuck, try these resources:</p>
+            <ul>
+                <li><a href="https://ai.google.dev/gemini-api/docs/api-key" target="_blank" rel="noopener">Google's official API key guide</a></li>
+                <li><a href="https://github.com/sai-educ/Sambhota-Tutor/issues" target="_blank" rel="noopener">Open an issue on our GitHub</a></li>
+            </ul>
+        </section>
     </main>
 
-    <footer>
-        <p>
-            Sambhota Tutor is an <strong>Open Education Resource</strong>
-            | <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">View on GitHub</a>
-        </p>
+    <footer class="site-footer">
+        <div class="container">
+            <p>Sambhota Tutor is an open education resource, made in service of open science.</p>
+            <nav aria-label="More">
+                <a href="about.html">About</a>
+                <a href="https://github.com/sai-educ/Sambhota-Tutor" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
     </footer>
 </body>
 </html>

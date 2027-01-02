@@ -27,7 +27,7 @@ test('serves the home page with security headers', async () => {
 test('serves pages without the .html extension', async () => {
     const res = await fetch(`${baseUrl}/practice`);
     assert.equal(res.status, 200);
-    assert.match(await res.text(), /Practice Writing/);
+    assert.match(await res.text(), /Practice writing/);
 });
 
 test('no longer accepts API keys on a server endpoint', async () => {

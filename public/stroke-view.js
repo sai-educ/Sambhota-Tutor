@@ -1,7 +1,7 @@
 // Sambhota Tutor - draws strokes: finished ink, the stroke to write next, and the animation that
 // shows how a letter is written. Depends on stroke-guide.js and letter-shapes.js.
 
-const STROKE_COLORS = { ink: '#5D2E0C', guide: '#0F766E', onGuide: '#FFFFFF' };
+const STROKE_COLORS = { ink: '#1D1D1F', guide: '#0071E3', onGuide: '#FFFFFF' };
 const WRITING_SPEED = 0.6;         // canvas widths per second: slow enough to follow
 const SHORTEST_STROKE_S = 0.45;
 const PAUSE_BETWEEN_STROKES_S = 0.3;
@@ -62,7 +62,7 @@ function drawBadge(ctx, point, number, size) {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = STROKE_COLORS.onGuide;
-    ctx.font = `700 ${Math.round(radius * 1.25)}px Inter, sans-serif`;
+    ctx.font = `700 ${Math.round(radius * 1.25)}px -apple-system, Inter, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(number), point.x * size, point.y * size + radius * 0.08);

@@ -9,7 +9,8 @@ const readPublic = name => fs.readFileSync(path.join(PUBLIC_DIR, name), 'utf8');
 const pages = fs.readdirSync(PUBLIC_DIR).filter(name => name.endsWith('.html'));
 
 test('the font request covers every Tibetan character used in the app', () => {
-    const sources = fs.readdirSync(PUBLIC_DIR).filter(name => /\.(html|js|css)$/.test(name) && name !== 'fonts.js');
+    const sources = ['', '3d'].flatMap(folder => fs.readdirSync(path.join(PUBLIC_DIR, folder)).map(name => path.join(folder, name)))
+        .filter(name => /\.(html|js|css)$/.test(name) && name !== 'fonts.js');
     const requested = new Set(APP_TIBETAN);
     for (const name of sources) {
         const missing = [...new Set(readPublic(name).match(/[\u0F00-\u0FFF]/g) || [])].filter(c => !requested.has(c));

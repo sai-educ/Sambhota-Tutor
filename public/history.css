@@ -1,0 +1,181 @@
+/* Sambhota Tutor - the History page */
+
+.history {
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+/* Tibetan letters are tall and sit close together, so they need a larger size and more room */
+.history [data-in="bo"] {
+    font-family: var(--tibetan-font);
+    letter-spacing: 0;
+}
+
+.history p[data-in="bo"],
+.history figcaption [data-in="bo"] {
+    font-size: 1.1em;
+    line-height: 1.95;
+}
+
+.history h1 [data-in="bo"],
+.history h2 [data-in="bo"] {
+    line-height: 1.6;
+}
+
+/* ---------- English or Tibetan ---------- */
+
+.language {
+    display: flex;
+    width: fit-content;
+    margin: -1.75rem 0 1.75rem auto;
+    padding: 3px;
+    border-radius: var(--pill);
+    background: var(--fill-strong);
+}
+
+.language button {
+    min-height: 38px;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: var(--pill);
+    font-size: 0.95rem;
+    background: none;
+    cursor: pointer;
+    transition: var(--quick);
+}
+
+.language button[aria-pressed="true"] {
+    font-weight: 600;
+    background: var(--surface);
+    box-shadow: 0 1px 4px rgba(29, 29, 46, 0.14);
+}
+
+.language [lang="bo"] {
+    margin-left: 0.25rem;
+    font: 400 1.05rem/1 var(--tibetan-font);
+    letter-spacing: 0;
+}
+
+/* ---------- Chapters: a picture beside its story ---------- */
+
+.chapter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.chapter:nth-of-type(even) figure {
+    order: 1;
+}
+
+.chapter img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-inner);
+}
+
+.chapter figcaption {
+    margin-top: 0.7rem;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+}
+
+.chapter .when {
+    font-weight: 600;
+    color: var(--accent-strong);
+}
+
+.chapter h2 {
+    margin: 0.3rem 0 0.8rem;
+    font-size: 1.75rem;
+}
+
+.chapter p + p:not(:first-of-type) {
+    margin-top: 0.8rem;
+}
+
+.chapter .historians {
+    margin-top: 1rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+}
+
+.historians h3 {
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
+}
+
+/* ---------- Why it matters, and where this comes from ---------- */
+
+.meaning {
+    margin: 4rem auto;
+    max-width: 42rem;
+    text-align: center;
+}
+
+.meaning h2 {
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+}
+
+.meaning p {
+    margin: 1rem 0 1.5rem;
+    font-size: 1.15rem;
+}
+
+.sources {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+}
+
+.sources h2 {
+    margin-bottom: 0.6rem;
+    font-size: 1.15rem;
+    color: var(--text);
+}
+
+.sources p + h2,
+.sources ul + h2 {
+    margin-top: 1.5rem;
+}
+
+.sources ul {
+    margin-top: 0.5rem;
+    padding-left: 1.2rem;
+}
+
+.sources li {
+    margin-bottom: 0.3rem;
+}
+
+@media (pointer: coarse) {
+    .language button {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 720px) {
+    .language {
+        margin: -0.4rem 0 1.25rem auto;
+    }
+
+    .chapter {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.4rem;
+    }
+
+    .chapter:nth-of-type(even) figure {
+        order: 0;
+    }
+
+    .chapter h2 {
+        font-size: 1.5rem;
+    }
+
+    .meaning {
+        margin: 3rem auto;
+    }
+}

@@ -1,5 +1,5 @@
 /* Sambhota Tutor - shared styles: colours, type, menu, buttons, tiles and footer.
-   Each page adds its own: home.css, learn.css, practice.css, tutor.css or about.css.
+   Each page adds its own: home.css, learn.css, practice.css, tutor.css, history.css or about.css.
 
    Fonts are loaded by fonts.js. Noto Serif Tibetan is the Unicode Tibetan font on Google Fonts
    (there is no "Noto Sans Tibetan"); Jomolhari is a traditional dbu-can font used as a fallback. */
@@ -504,36 +504,52 @@ main {
     }
 }
 
-/* The logo leads home as well, so the narrowest phones can do without this link */
-@media (max-width: 480px) {
+/* Phones: the links get a row of their own, which stays when the logo scrolls away. The logo leads
+   home as well, so that link can go. */
+@media (max-width: 540px) {
+    :root {
+        --nav-height: 44px;
+    }
+
+    .site-nav {
+        top: calc(-1 * var(--nav-height));
+    }
+
+    .site-nav .container {
+        flex-wrap: wrap;
+        height: auto;
+    }
+
+    .logo,
+    .settings-icon {
+        height: var(--nav-height);
+    }
+
+    .logo-name {
+        display: inline;
+    }
+
+    .nav-links {
+        order: 1;
+        justify-content: space-between;
+        width: calc(100% + 1.1rem);
+        height: var(--nav-height);
+        margin: 0 -0.55rem;
+    }
+
     .nav-links .home {
         display: none;
     }
-}
 
-@media (max-width: 379px) {
-    .nav-links a {
-        padding-inline: 0.36rem;
-        font-size: 0.85rem;
-    }
-
-    .settings-icon {
-        width: 30px;
+    main {
+        padding-top: 1.5rem;
     }
 }
 
 @media (max-width: 339px) {
-    .site-nav .container {
-        padding-inline: 0.75rem;
-    }
-
-    .logo-tibetan {
-        font-size: 1.1rem;
-    }
-
     .nav-links a {
-        padding-inline: 0.25rem;
-        font-size: 0.8rem;
+        padding-inline: 0.45rem;
+        font-size: 0.85rem;
     }
 }
 
@@ -548,13 +564,8 @@ main {
     }
 
     .settings-icon {
-        height: 44px;
-    }
-}
-
-@media (pointer: coarse) and (min-width: 380px) {
-    .settings-icon {
         width: 44px;
+        height: 44px;
     }
 }
 

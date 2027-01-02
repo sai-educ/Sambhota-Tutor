@@ -40,6 +40,31 @@ test('buildGlyphModel follows the middle of each stroke and knows its half-width
     model.y.forEach(y => assert.ok(Math.abs(y - 0.5) < 0.02, `centreline strays to ${y}`));
 });
 
+test('the line of a slanted head does not run out into its corners', () => {
+    // A short flat head cut off at a slant, like the ones on top of most letters.
+    const head = Uint8Array.from({ length: SHAPE_SIZE * SHAPE_SIZE }, (_, i) => {
+        const x = (i % SHAPE_SIZE + 0.5) / SHAPE_SIZE;
+        const y = (Math.floor(i / SHAPE_SIZE) + 0.5) / SHAPE_SIZE;
+        const slant = (0.55 - y) * 0.6;
+        return y >= 0.45 && y <= 0.55 && x >= 0.3 + slant && x <= 0.6 + slant ? 1 : 0;
+    });
+    const model = buildGlyphModel(head, SHAPE_SIZE);
+    assert.ok(model.count > 10, 'the head itself is still there');
+    model.radius.forEach((radius, i) => assert.ok(radius > 0.025,
+        `centreline reaches a corner at ${model.x[i].toFixed(2)}, ${model.y[i].toFixed(2)}`));
+});
+
+test('a thin tapering tail keeps its full length', () => {
+    // 0.2 wide at the top, narrowing to almost nothing at the bottom.
+    const tail = Uint8Array.from({ length: SHAPE_SIZE * SHAPE_SIZE }, (_, i) => {
+        const x = (i % SHAPE_SIZE + 0.5) / SHAPE_SIZE;
+        const y = (Math.floor(i / SHAPE_SIZE) + 0.5) / SHAPE_SIZE;
+        const isHead = y >= 0.1 && y <= 0.2 && x >= 0.2 && x <= 0.8;
+        return isHead || (y > 0.2 && y <= 0.9 && Math.abs(x - 0.5) <= 0.06 * (1 - (y - 0.2) / 0.75)) ? 1 : 0;
+    });
+    assert.ok(buildGlyphModel(tail, SHAPE_SIZE).bounds.bottom > 0.85);
+});
+
 test('buildGlyphModel reports the extent of the letter', () => {
     const { bounds } = buildGlyphModel(maskOf(LETTER), SHAPE_SIZE);
     assert.ok(bounds.left > 0.29 && bounds.left < 0.36);

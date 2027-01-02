@@ -36,15 +36,15 @@ const IDENTITY_FIT = Object.freeze({ scale: 1, dx: 0, dy: 0 });
  * Turn the measurements of a trace into a rating.
  * - coverage: share of the letter's strokes (measured along their centre) that the ink followed.
  * - accuracy: share of the learner's ink that stayed on (or close to) the letter.
- * Writing that is recognised as a different character never earns more than one star.
- * @param {{coverage:number, accuracy:number, inkSamples:number, isOtherCharacter?:boolean}} measurements
+ * Writing with the shape of a different character, or of none, never earns more than one star.
+ * @param {{coverage:number, accuracy:number, inkSamples:number, isOtherShape?:boolean}} measurements
  * @returns {{rating:string, stars:number, coverage:number, accuracy:number}}
  */
-function scoreTrace({ coverage, accuracy, inkSamples, isOtherCharacter = false }) {
+function scoreTrace({ coverage, accuracy, inkSamples, isOtherShape = false }) {
     if (inkSamples < MIN_INK_SAMPLES) {
         return { rating: 'empty', stars: 0, coverage: 0, accuracy: 0 };
     }
-    const match = !isOtherCharacter
+    const match = !isOtherShape
         && RATING_THRESHOLDS.find(t => coverage >= t.coverage && accuracy >= t.accuracy);
     return match
         ? { rating: match.rating, stars: match.stars, coverage, accuracy }
@@ -128,14 +128,16 @@ function assessTrace(model, strokes, fit = IDENTITY_FIT) {
 
 /** Name the part of the letter that a centreline point belongs to. */
 function partAt(x, y, bounds, { headY, baseY, vowelPosition }) {
-    const HEAD_LINE_ABOVE = 0.02;
-    const HEAD_LINE_BELOW = 0.06;
+    // Shares of the height from the head line to the base line, so they suit every letter size.
+    const HEAD_LINE_ABOVE = 0.05;
+    const HEAD_LINE_BELOW = 0.145;
+    const body = baseY - headY;
     if (headY !== undefined) {
-        if (y < headY - HEAD_LINE_ABOVE) {
+        if (y < headY - body * HEAD_LINE_ABOVE) {
             return vowelPosition === 'above' ? 'the vowel sign above the letter' : 'the part above the head line';
         }
-        if (y <= headY + HEAD_LINE_BELOW) return 'the head line';
-        if (y > baseY + HEAD_LINE_ABOVE) {
+        if (y <= headY + body * HEAD_LINE_BELOW) return 'the head line';
+        if (y > baseY + body * HEAD_LINE_ABOVE) {
             return vowelPosition === 'below' ? 'the vowel sign below the letter' : 'the part below the base line';
         }
     }
@@ -165,9 +167,12 @@ function describeMissedPart(model, covered, lines = {}) {
 
 /**
  * A short, specific tip for the learner based on a score.
- * `lookalike` is the character the writing was recognised as, if not the asked-for one.
+ * `lookalike` is the character the writing was recognised as, if not the asked-for one;
+ * `isUnlike` means that it does not look like a letter we know at all.
  */
-function feedbackFor({ rating, coverage = 0, accuracy = 0, missedPart = null, isFromMemory = false, lookalike = null }) {
+function feedbackFor({
+    rating, coverage = 0, accuracy = 0, missedPart = null, isFromMemory = false, lookalike = null, isUnlike = false
+}) {
     if (lookalike) {
         return `This looks more like ${lookalike.char} (${lookalike.label}). Compare your writing with the letter, then try again.`;
     }
@@ -176,6 +181,7 @@ function feedbackFor({ rating, coverage = 0, accuracy = 0, missedPart = null, is
             ? 'Write the letter first, then press Check.'
             : 'Trace over the letter first, then press Check.';
     }
+    if (isUnlike) return 'That does not have the shape of the letter yet. Compare the two, then try again.';
     if (rating === 'excellent') {
         return isFromMemory
             ? 'Excellent! You wrote it from memory.'
@@ -192,36 +198,24 @@ function feedbackFor({ rating, coverage = 0, accuracy = 0, missedPart = null, is
 }
 
 /**
- * Work out where to draw a glyph on a square canvas.
- * The reference glyph's body (e.g. ཀ) is scaled to span from the head line (headRatio) down
- * to the base line (headRatio + bodyRatio), so letters and vowel combinations share the same
- * guide lines, as in handwriting practice. Each glyph is centred horizontally by its own bounds.
+ * Work out where to draw a glyph on a square canvas: as large as fits, in the middle, so that
+ * every letter is comfortable to trace with a finger. The head line stays true to the letter: it
+ * runs where the head of the reference glyph (ཀ) would be at the same size.
  * Metrics are canvas TextMetrics measured at REF_FONT_PX:
  * left = actualBoundingBoxLeft, right = actualBoundingBoxRight,
  * ascent = actualBoundingBoxAscent, descent = actualBoundingBoxDescent.
  */
-function layoutGlyph(glyph, reference, size, { headRatio, bodyRatio, maxWidthRatio }) {
-    const headY = size * headRatio;
-    const bodyHeight = size * bodyRatio;
-    const refHeight = Math.max(reference.ascent + reference.descent, 1);
-
-    let scale = bodyHeight / refHeight;
-    const glyphWidth = (glyph.left + glyph.right) * scale;
-    const maxWidth = size * maxWidthRatio;
-    let topOffset = 0;
-    if (glyphWidth > maxWidth) {
-        const shrink = maxWidth / glyphWidth;
-        topOffset = (bodyHeight - bodyHeight * shrink) / 2;
-        scale *= shrink;
-    }
-
-    const width = (glyph.left + glyph.right) * scale;
+function layoutGlyph(glyph, reference, size, { maxWidthRatio, maxHeightRatio }) {
+    const width = Math.max(glyph.left + glyph.right, 1);
+    const height = Math.max(glyph.ascent + glyph.descent, 1);
+    const scale = Math.min((size * maxWidthRatio) / width, (size * maxHeightRatio) / height);
+    const y = (size - height * scale) / 2 + glyph.ascent * scale;
     return {
         fontPx: REF_FONT_PX * scale,
-        x: (size - width) / 2 + glyph.left * scale,
-        y: headY + topOffset + reference.ascent * scale,
-        headY,
-        baseY: headY + bodyHeight
+        x: (size - width * scale) / 2 + glyph.left * scale,
+        y,
+        headY: y - reference.ascent * scale,
+        baseY: y + reference.descent * scale
     };
 }
 

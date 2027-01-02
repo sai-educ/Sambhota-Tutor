@@ -12,14 +12,20 @@ const MATCH_POINTS = 120;
 /** Rounds of "pair nearest points, then move to fit them". It settles within a few. */
 const FIT_ROUNDS = 8;
 
-/** How much writing may be enlarged or shrunk to match a letter. */
-const FIT_SCALE_RANGE = { min: 0.5, max: 2 };
+/** How much writing may be enlarged or shrunk to match a letter, which fills most of the canvas. */
+const FIT_SCALE_RANGE = { min: 0.5, max: 3 };
 
 /** Another character must fit better than this share of the asked-for one's gap to be named. */
 const CLEARLY_BETTER = 0.8;
 
 /** Writing further than this from every character is not named as another one. */
 const CONVINCING_GAP = 0.045;
+
+/** Writing that is further than this from the letter on average does not look like it. */
+const MAX_LETTER_GAP = 0.06;
+
+/** Much more ink than the letter needs is fine when going over strokes again, so only if it is close. */
+const LONG_INK = { ratio: 1.5, gap: 0.035 };
 
 /** At most `limit` items, evenly spread over the list. */
 function spread(items, limit) {
@@ -124,6 +130,17 @@ function matchShape(inkSamples, model) {
 }
 
 /**
+ * Whether writing has the shape of the letter. A scribble that fills the letter's box covers the
+ * letter too, but it strays further from it and takes far more ink.
+ * @param {{gap:number, inkLength:number, letterLength:number}} match `gap` from matchShape;
+ *        `inkLength` after resizing the ink to fit the letter
+ */
+function hasShapeOf({ gap, inkLength, letterLength }) {
+    if (gap > MAX_LETTER_GAP) return false;
+    return inkLength <= letterLength * LONG_INK.ratio || gap <= LONG_INK.gap;
+}
+
+/**
  * The other character that the writing clearly looks more like, or null if the asked-for one
  * is the best match (or nearly so), or if nothing matches well.
  * @param {Array<{x:number, y:number}>} inkSamples
@@ -139,5 +156,5 @@ function findBetterMatch(inkSamples, wantedGap, others) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { applyFit, matchShape, findBetterMatch };
+    module.exports = { applyFit, matchShape, hasShapeOf, findBetterMatch };
 }

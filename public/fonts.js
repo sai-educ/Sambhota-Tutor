@@ -36,8 +36,10 @@ function addStylesheet(href) {
     });
 }
 
+/** Ask for every stylesheet. Resolves once the Tibetan ones, which come first, have arrived. */
 function loadFonts(needsAnyTibetan) {
-    return Promise.all(fontStylesheets(needsAnyTibetan).map(addStylesheet));
+    const sheets = fontStylesheets(needsAnyTibetan).map(addStylesheet);
+    return Promise.all(sheets.slice(0, TIBETAN_WEIGHTS.length));
 }
 
 if (typeof document !== 'undefined') {

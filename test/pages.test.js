@@ -57,16 +57,15 @@ test('pages keep styles in stylesheets and scripts in files', () => {
     }
 });
 
-test('images are square WebP files with a description and a size', () => {
+test('images are WebP files with a description and their true size', () => {
     const images = pages.flatMap(page => read(page).match(/<img[^>]*>/g) || []);
-    assert.equal(images.length, 2);
+    assert.equal(images.length, 9);
     for (const image of images) {
         const attribute = name => (image.match(new RegExp(`${name}="([^"]*)"`)) || [])[1];
         assert.ok(attribute('alt'), image);
         const file = fs.readFileSync(path.join(PUBLIC_DIR, attribute('src')));
         assert.equal(file.toString('latin1', 8, 12), 'WEBP', image);
         const [width, height] = [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff];
-        assert.equal(width, height, image);
         assert.equal(Number(attribute('width')), width, image);
         assert.equal(Number(attribute('height')), height, image);
     }
@@ -76,6 +75,7 @@ test('the About page names both makers and explains what an OER is', () => {
     const html = read('about.html');
     const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.match(text, /Sai Gattupalli, Ph\.D\. Culturally-responsive Learning Technology/);
+    for (const portrait of html.match(/<img[^>]*>/g)) assert.match(portrait, /width="(\d+)" height="\1"/, 'portraits are square');
     assert.match(text, /Rinchen Khar Doctoral Candidate, Early Childhood Education/);
     assert.match(html, /<a href="https:\/\/www\.library\.umass\.edu\/open-educational-resources\/" target="_blank"/);
 });

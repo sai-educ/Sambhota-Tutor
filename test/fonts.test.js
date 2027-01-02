@@ -13,7 +13,9 @@ test('the font request covers every Tibetan character used in the app', () => {
         .filter(name => /\.(html|js|css)$/.test(name) && name !== 'fonts.js');
     const requested = new Set(APP_TIBETAN);
     for (const name of sources) {
-        const missing = [...new Set(readPublic(name).match(/[\u0F00-\u0FFF]/g) || [])].filter(c => !requested.has(c));
+        // The Tibetan half of the History page loads the complete font once it is shown.
+        const shownFirst = readPublic(name).replace(/<(\w+)[^>]*\sdata-in="bo"[^>]*>[\s\S]*?<\/\1>/g, '');
+        const missing = [...new Set(shownFirst.match(/[\u0F00-\u0FFF]/g) || [])].filter(c => !requested.has(c));
         assert.deepEqual(missing, [], `${name} uses characters missing from APP_TIBETAN in fonts.js`);
     }
 });

@@ -148,6 +148,7 @@ Sambhota-Tutor/
 │   ├── tutor.html        # AI tutor chat (tutor.js, gemini.js)
 │   ├── settings.html     # API key and data settings (settings.js)
 │   ├── instructions.html # How to get a Gemini API key
+│   ├── history.html      # History of the script, in English and Tibetan (history.js, history.css)
 │   ├── about.html        # About the project
 │   ├── data.js           # Tibetan letters, vowels and numerals
 │   ├── app.js            # Learn page rendering
@@ -173,7 +174,7 @@ Sambhota-Tutor/
 │   ├── vendor/           # three.js, cut down to what the app uses
 │   ├── images/           # Photos, as WebP
 │   ├── style.css         # Shared styles: colours, menu, buttons, tiles
-│   └── home.css, learn.css, practice.css, tutor.css, about.css  # Styles of single pages
+│   └── home.css, learn.css, practice.css, tutor.css, history.css, about.css  # Styles of single pages
 ├── scripts/              # Builds the three.js file
 └── test/                 # node:test tests (npm test)
 ```

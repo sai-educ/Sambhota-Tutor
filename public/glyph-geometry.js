@@ -14,6 +14,13 @@ const ANALYSIS_SIZE = 256;
 /** Branches shorter than this many stroke half-widths are corner artefacts, not strokes. */
 const SPUR_LENGTH_RATIO = 1.4;
 
+/** Average length of one step along a one-pixel line: straight steps are 1, diagonal ones 1.41. */
+const PIXEL_STEP = 1.15;
+
+/** A line that thins below this share of its width within this many half-widths ends in a corner. */
+const CORNER_WIDTH_RATIO = 0.6;
+const CORNER_REACH_RATIO = 1.5;
+
 /** For each pixel, the squared distance to the nearest target pixel in the same column. */
 function columnDistances(mask, size, target) {
     const NONE = size * 4;   // further away than anything on the grid
@@ -148,7 +155,20 @@ function walkBranch(lines, start, offsets, limit) {
     return { path, junction: null };
 }
 
-/** Remove the short forks that thinning leaves in the corners of flat stroke ends. */
+/**
+ * Which pixels at the end of a line only reach into a corner of the stroke. Towards a corner
+ * the stroke narrows abruptly; a tail that tapers slowly is real and keeps its full length.
+ */
+function cornerPixels(path, junction, halfWidth) {
+    const junctionWidth = junction === null ? 0 : halfWidth[junction];
+    if (path.length <= junctionWidth * SPUR_LENGTH_RATIO) return path;
+    const widest = path.reduce((most, i) => Math.max(most, halfWidth[i]), junctionWidth);
+    const firstFull = path.findIndex(i => halfWidth[i] >= widest * CORNER_WIDTH_RATIO);
+    const reach = firstFull === -1 ? path.length : firstFull;
+    return reach <= widest * CORNER_REACH_RATIO ? path.slice(0, reach) : [];
+}
+
+/** Remove what thinning leaves in the corners of flat stroke ends, where no pen ever goes. */
 function pruneSpurs(lines, size, halfWidth) {
     const offsets = neighbourOffsets(size);
     const pruned = Uint8Array.from(lines);
@@ -156,8 +176,7 @@ function pruneSpurs(lines, size, halfWidth) {
         if (!value || branchCount(lines, i, offsets) !== 1) return;
         const longest = Math.ceil(size * 0.2);
         const { path, junction } = walkBranch(lines, i, offsets, longest);
-        if (junction === null || path.length > halfWidth[junction] * SPUR_LENGTH_RATIO) return;
-        path.forEach(p => { pruned[p] = 0; });
+        cornerPixels(path, junction, halfWidth).forEach(p => { pruned[p] = 0; });
     });
     return pruned;
 }
@@ -168,7 +187,7 @@ function pruneSpurs(lines, size, halfWidth) {
  * @param {Uint8Array} mask 1 where the letter has ink
  * @param {number} size width and height of the mask
  * @returns {{size:number, count:number, x:Float32Array, y:Float32Array, radius:Float32Array,
- *            outside:Float32Array, medianRadius:number,
+ *            outside:Float32Array, medianRadius:number, length:number,
  *            bounds:{left:number, right:number, top:number, bottom:number}}}
  */
 function buildGlyphModel(mask, size) {
@@ -190,6 +209,7 @@ function buildGlyphModel(mask, size) {
         radius,
         outside: distanceTo(mask, size, 1).map(d => d / size),
         medianRadius: indices.length ? sortedRadius[indices.length >> 1] : 0,
+        length: (indices.length * PIXEL_STEP) / size,
         bounds: {
             left: x.reduce((a, b) => Math.min(a, b), 1),
             right: x.reduce((a, b) => Math.max(a, b), 0),

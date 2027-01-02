@@ -15,7 +15,7 @@ const NIB_CONTRAST = 0.68;
 
 /** Ink width compared with the letter's own strokes, kept within a comfortable range. */
 const INK_TO_STROKE_RATIO = 0.65;
-const INK_WIDTH_RANGE = { min: 0.032, max: 0.05 };
+const INK_WIDTH_RANGE = { min: 0.032, max: 0.06 };
 
 /** Share of the previous width kept at each point, so the ink swells and thins gradually. */
 const WIDTH_SMOOTHING = 0.75;

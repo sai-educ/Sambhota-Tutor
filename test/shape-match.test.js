@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildGlyphModel } = require('../public/glyph-geometry.js');
-const { matchShape, findBetterMatch } = require('../public/shape-match.js');
+const { matchShape, findBetterMatch, hasShapeOf } = require('../public/shape-match.js');
 const { SAMPLE_SPACING, assessTrace, sampleStrokes, scoreTrace } = require('../public/trace-core.js');
 const { SHAPE_SIZE, maskOf, line, LETTER, LETTER_STROKES } = require('./helpers/shapes.js');
 
@@ -56,4 +56,17 @@ test('a scribble that looks like nothing is not named as a character', () => {
 test('a single dot does not break matching', () => {
     const { fit, gap } = matchShape([{ x: 0.5, y: 0.5 }], letter);
     assert.ok(Number.isFinite(gap) && Number.isFinite(fit.scale) && Number.isFinite(fit.dx));
+});
+
+test('hasShapeOf accepts writing and going over it again, but not a scribble over the letter', () => {
+    const model = buildGlyphModel(maskOf(LETTER), SHAPE_SIZE);
+    const judge = strokes => {
+        const samples = sampleStrokes(strokes, SAMPLE_SPACING);
+        const { fit, gap } = matchShape(samples, model);
+        return hasShapeOf({ gap, inkLength: samples.length * SAMPLE_SPACING * fit.scale, letterLength: model.length });
+    };
+    const zigzag = Array.from({ length: 9 }, (_, i) => [0.3, 0.3 + i * 0.05, 0.7, 0.325 + i * 0.05]);
+    assert.ok(judge(LETTER_STROKES));
+    assert.ok(judge([...LETTER_STROKES, ...LETTER_STROKES]), 'writing over it twice');
+    assert.ok(!judge(zigzag.map(ends => line(...ends))), 'a zigzag that fills the box');
 });

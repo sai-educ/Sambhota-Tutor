@@ -1,0 +1,701 @@
+/* Sambhota Tutor - Practice page */
+
+/* Leave room for the sticky menu, so it never covers the canvas after scrolling */
+html {
+    scroll-padding-top: 90px;
+}
+
+main {
+    padding-top: 1.5rem;
+}
+
+.practice-container {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "today canvas"
+        "picker canvas";
+    gap: 1rem 1.5rem;
+}
+
+.character-selector {
+    grid-area: picker;
+    align-self: start;
+    background: var(--bg-light);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px var(--shadow-color);
+    max-height: 64vh;
+    overflow-y: auto;
+}
+
+.selector-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.selector-tab {
+    flex: 1;
+    padding: 0.5rem;
+    background: var(--gradient-start);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--quick-transition);
+}
+
+.selector-tab.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.character-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+}
+
+.character-grid[hidden] {
+    display: none;
+}
+
+.char-btn {
+    aspect-ratio: 1;
+    background: var(--gradient-start);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-family: var(--tibetan-font);
+    font-size: 1.35rem;
+    line-height: 1;
+    padding: 0.6rem 0 0;
+    position: relative;
+    cursor: pointer;
+    transition: var(--quick-transition);
+    color: var(--text-color);
+}
+
+/* Best result so far: a third of the bar for each star */
+.char-btn::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    bottom: 3px;
+    width: calc(100% - 8px);
+    height: 3px;
+    border-radius: 2px;
+    background: #D97706;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.char-btn[data-stars="1"]::after {
+    transform: scaleX(0.333);
+}
+
+.char-btn[data-stars="2"]::after {
+    transform: scaleX(0.667);
+}
+
+.char-btn[data-stars="3"]::after {
+    transform: scaleX(1);
+}
+
+.char-btn:hover {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+}
+
+.char-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-dark);
+}
+
+.canvas-area {
+    grid-area: canvas;
+    background: var(--bg-light);
+    border-radius: 20px;
+    padding: 1.25rem 2rem 2rem;
+    box-shadow: 0 4px 20px var(--shadow-color);
+}
+
+/* Right below the canvas, so they stay in reach while writing */
+.canvas-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.control-btn.primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.control-btn.primary:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.control-btn {
+    padding: 0.5rem 1rem;
+    background: var(--gradient-start);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    transition: var(--quick-transition);
+}
+
+.control-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.canvas-wrapper {
+    position: relative;
+    width: 100%;
+    /* What is left of the window after the lines above and the buttons below */
+    max-width: min(500px, max(300px, 100vh - 375px));
+    margin: 0 auto;
+    aspect-ratio: 1;
+    background: #FAFAF8;
+    border-radius: 16px;
+    border: 3px solid var(--border-color);
+    overflow: hidden;
+    touch-action: none;
+}
+
+.canvas-wrapper canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#traceCanvas {
+    cursor: crosshair;
+}
+
+#guideCanvas,
+#tipCanvas {
+    pointer-events: none;
+}
+
+/* How much of the letter has been traced so far */
+.coverage-meter {
+    max-width: 500px;
+    height: 6px;
+    margin: 0.75rem auto 0;
+    border-radius: 3px;
+    background: var(--border-color);
+    overflow: hidden;
+}
+
+.coverage-meter.is-off {
+    visibility: hidden;
+}
+
+.coverage-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: #16A34A;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.stroke-legend {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 20px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.legend-color.green {
+    background: #22C55E;
+}
+
+.legend-color.red {
+    background: #EF4444;
+}
+
+.legend-color.missed {
+    background: #D97706;
+}
+
+.instructions-card {
+    background: var(--gradient-start);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.instructions-card ol,
+.instructions-card ul {
+    margin: 0 0 0 1.5rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.instructions-card li {
+    margin-bottom: 0.25rem;
+}
+
+.nav-arrows {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.nav-arrow {
+    padding: 0.75rem 1.5rem;
+    background: var(--gradient-start);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    transition: var(--quick-transition);
+}
+
+.nav-arrow:hover:not(:disabled) {
+    background: var(--primary-light);
+    border-color: var(--primary-color);
+}
+
+.nav-arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.nav-arrow .char {
+    font-family: var(--tibetan-font);
+    font-size: 1.3rem;
+}
+
+/* Touch feedback */
+.touch-active {
+    box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+/* The character and the steps share a line where there is room */
+.canvas-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+/* What the character is, or what to write */
+.canvas-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1 1 260px;
+}
+
+.current-char {
+    font-family: var(--tibetan-font);
+    font-size: 2.6rem;
+    line-height: 1.5;
+    min-width: 3rem;
+    text-align: center;
+    color: var(--primary-color);
+}
+
+.current-char-info {
+    font-weight: 600;
+}
+
+.current-char-sound {
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+/* Watch, trace, write from memory */
+.step-tabs {
+    display: flex;
+    gap: 0.25rem;
+    flex: 1 1 300px;
+    max-width: 500px;
+    padding: 0.25rem;
+    border-radius: 12px;
+    background: var(--gradient-end);
+}
+
+.step-tab {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-light);
+    font: 600 0.9rem var(--body-font);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--quick-transition);
+}
+
+.step-tab .number {
+    opacity: 0.7;
+}
+
+.step-tab.active {
+    background: var(--bg-light);
+    color: var(--primary-color);
+    box-shadow: 0 1px 4px var(--shadow-color);
+}
+
+.step-tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* The one place that speaks to the learner. Its height stays put so the canvas never jumps. */
+.coach {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 500px;
+    min-height: 3.9rem;
+    margin: 0 auto;
+    padding: 0.35rem 0;
+    line-height: 1.4;
+}
+
+.coach .stars {
+    flex: none;
+    font-size: 1.4rem;
+    letter-spacing: 0.1rem;
+    color: #B45309;
+}
+
+.coach .stars:empty {
+    display: none;
+}
+
+.coach .stars:empty + .text {
+    text-align: center;
+}
+
+.coach.tone-good .text {
+    color: #166534;
+    font-weight: 600;
+}
+
+.coach.tone-retry .text {
+    color: #B91C1C;
+}
+
+.trace-stats {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--text-light);
+}
+
+.trace-stats:empty {
+    display: none;
+}
+
+/* The letter at work in a word */
+.word-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    max-width: 500px;
+    margin: 1rem auto 0;
+    color: var(--text-color);
+}
+
+.word-card .caption,
+.word-card .note {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.word-card .tibetan {
+    font-family: var(--tibetan-font);
+    font-size: 1.7rem;
+    line-height: var(--tibetan-line-height);
+    color: var(--primary-color);
+}
+
+/* Today's practice */
+.practice-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin: -0.75rem 0 0.5rem;
+    text-align: left;
+}
+
+.practice-heading h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.practice-heading .tibetan-subtitle {
+    font-size: 1.3rem;
+}
+
+.today-card {
+    grid-area: today;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.9rem 1.25rem;
+    border-radius: 16px;
+    background: var(--bg-light);
+    box-shadow: 0 4px 20px var(--shadow-color);
+}
+
+.today-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.today-card .title {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.today-card .detail {
+    font-size: 0.95rem;
+    color: var(--text-light);
+}
+
+.session-bar {
+    flex-basis: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-color);
+    overflow: hidden;
+}
+
+.session-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--primary-color);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+/* A dot on letters the learner has written from memory */
+.char-btn[data-known="true"]::before,
+.picker-legend .dot {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0F766E;
+}
+
+.char-btn[data-known="true"]::before {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+}
+
+/* While writing from memory, the panel must not give the letter away */
+.character-selector.is-hiding .char-btn.active {
+    color: transparent;
+    transition: none;
+}
+
+.character-selector.is-hiding .char-btn.active::before {
+    content: '?';
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    display: grid;
+    place-items: center;
+    background: none;
+    color: white;
+}
+
+.picker-legend {
+    margin-top: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--text-light);
+}
+
+.picker-legend .bar,
+.picker-legend .dot {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.picker-legend .bar {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    background: #D97706;
+}
+
+.picker-legend .dot {
+    margin-left: 0.5rem;
+}
+
+.instructions-card summary {
+    font-weight: 600;
+    color: var(--primary-color);
+    cursor: pointer;
+}
+
+.instructions-card ol,
+.instructions-card p {
+    margin-top: 0.5rem;
+}
+
+.instructions-card p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+.instructions-card h4 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 0.95rem;
+    color: var(--primary-color);
+}
+
+/* Small screens: the canvas comes first and fits without scrolling; the panel follows. */
+@media (max-width: 900px) {
+    .practice-container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas: "today" "canvas" "picker";
+        gap: 1rem;
+    }
+
+    .character-selector {
+        align-self: stretch;
+        max-height: none;
+        padding: 1rem;
+    }
+
+    .canvas-area {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    main {
+        padding: 0.75rem;
+    }
+
+    .practice-heading {
+        display: none;
+    }
+
+    .practice-container {
+        gap: 0.75rem;
+    }
+
+    .today-card {
+        padding: 0.5rem 1rem;
+    }
+
+    .canvas-area {
+        padding: 0.5rem 0.75rem 1rem;
+    }
+
+    .canvas-wrapper {
+        max-width: min(500px, max(280px, 100vh - 440px));
+    }
+
+    .canvas-top {
+        gap: 0.25rem;
+    }
+
+    .canvas-header {
+        gap: 0.5rem;
+    }
+
+    .current-char {
+        font-size: 2.1rem;
+    }
+
+    .current-char-info {
+        font-size: 0.95rem;
+    }
+
+    .current-char-sound {
+        font-size: 0.85rem;
+    }
+
+    .coach {
+        min-height: 3.2rem;
+        font-size: 0.95rem;
+    }
+
+    /* Undo, Clear, Peek and Check on one line */
+    .canvas-controls {
+        gap: 0.4rem;
+        margin-top: 0.5rem;
+    }
+
+    .control-btn {
+        min-height: 44px;
+        padding: 0.5rem 0.8rem;
+        gap: 0.35rem;
+    }
+
+    .control-btn svg {
+        display: none;
+    }
+
+    .coverage-meter {
+        margin-top: 0.5rem;
+    }
+}
+
+/* A phone on its side: let the menu scroll away so the whole canvas can be seen */
+@media (max-height: 520px) {
+    body > nav {
+        position: static;
+    }
+
+    .canvas-wrapper {
+        max-width: max(260px, 100vh - 90px);
+    }
+}

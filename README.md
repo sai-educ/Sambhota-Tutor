@@ -14,8 +14,9 @@ Sambhota Tutor is a free, interactive tutoring system for learning the Tibetan w
 - **30 consonants** in the traditional ཀ་ཁ (ka-kha) chart order, each with its Wylie spelling, tone class (high or low), a pronunciation hint and an example word
 - **4 vowel signs**, shown on ཨ and on ཀ, with their Tibetan names (གི་གུ, ཞབས་ཀྱུ, འགྲེང་བུ, ན་རོ)
 - **Numerals ༠-༡༠** with the written number word, Wylie spelling and pronunciation
-- **Tracing practice** for every consonant, vowel combination and numeral, with live green/red feedback, stars, undo, and marks on any part you missed
-- **Writing from memory**: hide the letter, write it, and the app checks the shape and tells you if it looks more like a different letter
+- **Writing practice in three steps**: watch a letter being written, trace it stroke by stroke with a check after every stroke, then write it from memory
+- **Writing from memory**: the app checks the shape rather than the size, marks what is missing, and tells you if it looks more like a different letter
+- **Today's practice**: a short daily session that brings letters back just before they are forgotten and adds one new row at a time
 - **AI tutor** (optional) powered by Google Gemini, using the learner's own free API key
 - **Mobile friendly** and **no account required**
 
@@ -50,18 +51,34 @@ npm test
 
 Corrections from native speakers and teachers are very welcome. Please [open an issue](https://github.com/sai-educ/Sambhota-Tutor/issues).
 
-## Tracing practice
+## Writing practice
 
-The tracing guide is the real letter drawn from the Tibetan font, so every letter, vowel combination and numeral has the correct shape. The learner's ink turns green on the letter and red outside it. Ink is smoothed and is wider across than down, like the broad pen used for uchen; a stylus also responds to pressure, and a palm resting on the screen is ignored.
+Each character goes through three steps, and the help fades as you go:
 
-**Check** scores two things:
+1. **Watch.** The letter is written stroke by stroke. Numbers show where each stroke starts.
+2. **Trace.** Every stroke is checked when the pen lifts. A good stroke snaps into the shape of the real letter; a stroke in the wrong direction or place fades away with a short explanation. After two misses the app shows the stroke. A stroke may be written in several parts, and two or three may be joined.
+3. **From memory.** The letter is hidden. The learner writes it at any comfortable size, and **Check** lays the real letter over the writing. Peek shows the letter for a moment, at the cost of a star.
 
-- **Letter covered:** how much of the letter the learner traced, measured along the middle of each stroke, so one pass is enough for thin and thick strokes alike.
-- **On the letter:** how much of the learner's ink stayed on it (within 3.5% of the canvas width).
+**Today's practice** is a short session: letters that are due for review, then the next row of the ཀ་ཁ chart. A letter written from memory comes back after 1 day, then 3, 7, 16 and 35. A forgotten letter returns at the end of the session, and sooner than planned after that. The plan and the best stars are saved in the browser only.
 
-Three stars need 85% on both; two stars need 60% covered and 70% on the letter. Missed parts are marked in orange. The best result for each character is saved in the browser only.
+### Stroke order
 
-**Hide letter** lets learners write from memory. The writing is moved and resized to fit the letter before it is scored, because the shape matters rather than the exact size or place. It is also compared with every similar character: writing that clearly looks more like another one earns one star and a message such as "This looks more like པ (pa)". This was tuned on simulated handwriting made from the font's own letters, so reports from real learners are very welcome. The engine does not check stroke order.
+The strokes in [`public/stroke-paths.js`](public/stroke-paths.js) were drawn for this project on the shapes of Noto Serif Tibetan. Their order follows the usual rules for uchen (head line first, then left to right and top to bottom). It was compared with the Tibetan Language Institute's [calligraphy guide](https://www.tibetanlanguage.org/wp-content/uploads/2021/09/Tibetan-Alphabet-Calligraphy-Guide-PDF.pdf) (ཀ to ཉ) and the step-by-step letters in [Write Tibetan](https://github.com/R-S-W/Write-Tibetan) (all consonants and vowel signs). The two sources differ on ཇ.
+
+**A Tibetan teacher has not reviewed them yet.** Teachers also differ on some letters, so the app accepts another order and only mentions the usual one. Numerals are traced freely, because we have no reliable source for their stroke order. If something is wrong, please [open an issue](https://github.com/sai-educ/Sambhota-Tutor/issues).
+
+### How writing is scored
+
+The guide is the real letter drawn from the Tibetan font. Ink is smoothed and is wider across than down, like the broad pen used for uchen; a stylus also responds to pressure, and a palm resting on the screen is ignored.
+
+Writing from memory and tracing numerals are scored on two things:
+
+- **Letter written:** how much of the letter is there, measured along the middle of each stroke, so one pass is enough for thin and thick strokes alike.
+- **On the letter:** how much of the ink stayed on it (within 3.5% of the canvas width).
+
+Three stars need 85% on both; two stars need 60% written and 70% on the letter. Missed parts are marked in orange. Tracing with stroke order earns three stars when every stroke is right the first time.
+
+Writing from memory is moved and resized to fit the letter first, because the shape matters rather than the exact size or place. It is also compared with every similar character: writing that clearly looks more like another one earns one star and a message such as "This looks more like པ (pa)". A scribble that merely covers the letter also earns one star. All of this was tuned on simulated handwriting made from the font's own letters, so reports from real learners are very welcome.
 
 How it works (pure functions, tested in Node):
 
@@ -70,6 +87,9 @@ How it works (pure functions, tested in Node):
 | [`glyph-geometry.js`](public/glyph-geometry.js) | Finds the middle line and thickness of each stroke, and the distance to the letter |
 | [`trace-core.js`](public/trace-core.js) | Layout, scoring and feedback messages |
 | [`shape-match.js`](public/shape-match.js) | Fits writing to a letter and recognises look-alikes |
+| [`stroke-paths.js`](public/stroke-paths.js) | The strokes of each letter, in order |
+| [`stroke-guide.js`](public/stroke-guide.js) | Judges each stroke: place, direction and order |
+| [`review.js`](public/review.js) | Plans today's practice and when each letter comes back |
 | [`ink.js`](public/ink.js) | Smooth curves and pen width |
 
 ## Using the AI Tutor
@@ -99,7 +119,7 @@ Sambhota-Tutor/
 │   ├── index.html        # Home page
 │   ├── learn.html        # Alphabet chart, vowels and numerals
 │   ├── alphabet.html     # Letter detail page (letter.js)
-│   ├── practice.html     # Tracing practice (tracing.js and the engine files below)
+│   ├── practice.html     # Writing practice (the files below; styles in practice.css)
 │   ├── tutor.html        # AI tutor chat (tutor.js, gemini.js)
 │   ├── settings.html     # API key and data settings (settings.js)
 │   ├── instructions.html # How to get a Gemini API key
@@ -111,7 +131,16 @@ Sambhota-Tutor/
 │   ├── shape-match.js    # Writing engine: fitting and recognising letters
 │   ├── trace-core.js     # Writing engine: layout, scoring, feedback
 │   ├── ink.js            # Writing engine: smooth ink and pen width
+│   ├── stroke-paths.js   # The strokes of each letter, in order
+│   ├── stroke-guide.js   # Judges each stroke as it is written
+│   ├── stroke-view.js    # Draws and animates strokes
 │   ├── letter-shapes.js  # Measures font letters and draws the guide
+│   ├── tracing.js        # Practice page: canvas, ink and state
+│   ├── practice-steps.js # Practice page: watch, trace, from memory
+│   ├── practice-check.js # Practice page: scoring and saving results
+│   ├── practice-session.js # Practice page: today's practice
+│   ├── picker.js         # Practice page: choosing a character
+│   ├── review.js         # When each letter comes back, saved in the browser
 │   ├── progress.js       # Best stars, saved in the browser
 │   └── style.css         # Styles
 └── test/                 # node:test tests (npm test)
@@ -119,7 +148,7 @@ Sambhota-Tutor/
 
 ## Contributing
 
-- **Native speakers and teachers:** check pronunciations, example words and tone notes in `public/data.js`.
+- **Native speakers and teachers:** check pronunciations, example words and tone notes in `public/data.js`, and above all the stroke order in `public/stroke-paths.js`.
 - **Educators:** suggest pedagogical improvements.
 - **Developers:** fix bugs and add features. Please run `npm test` before opening a pull request.
 - **Translators:** help translate the interface.
@@ -140,6 +169,7 @@ MIT License. See [LICENSE](LICENSE).
 
 - **Thonmi Sambhota**, creator of the Tibetan script (7th century)
 - **Google Noto** and **Christopher J. Fynn** (Jomolhari) for open Tibetan fonts
+- **[Hanzi Writer](https://github.com/chanind/hanzi-writer)** and **[Inkstone](https://github.com/skishore/inkstone)**, whose stroke-by-stroke checks and fading help inspired the writing practice (ideas only; no code was copied)
 - The **open education community** for promoting accessible learning
 
 ---

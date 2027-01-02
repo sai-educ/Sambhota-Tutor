@@ -69,7 +69,7 @@ test('live coverage adds up to the same result as checking the whole trace', () 
 });
 
 test('writing recognised as another character earns one star at most', () => {
-    const result = scoreTrace({ coverage: 1, accuracy: 1, inkSamples: 200, isOtherCharacter: true });
+    const result = scoreTrace({ coverage: 1, accuracy: 1, inkSamples: 200, isOtherShape: true });
     assert.equal(result.stars, 1);
 });
 
@@ -116,25 +116,33 @@ test('feedbackFor gives a specific tip for low coverage and for low accuracy', (
     assert.match(feedbackFor({ rating: 'empty' }), /trace/i);
 });
 
-test('layoutGlyph puts the reference body between the head and base lines', () => {
-    const ref = { left: 0, right: 50, ascent: 60, descent: 0 };
-    const layout = layoutGlyph(ref, ref, 400, { headRatio: 0.3, bodyRatio: 0.45, maxWidthRatio: 0.8 });
-    assert.equal(layout.headY, 120);
-    assert.equal(layout.baseY, 300);
-    const scale = layout.fontPx / REF_FONT_PX;
-    assert.equal(layout.y - ref.ascent * scale, layout.headY);
-    // centred horizontally
-    const left = layout.x - ref.left * scale;
-    const right = layout.x + ref.right * scale;
-    assert.ok(Math.abs((left + right) / 2 - 200) < 1e-9);
+const BOX = { maxWidthRatio: 0.7, maxHeightRatio: 0.7 };
+
+test('layoutGlyph makes every letter as large as fits, in the middle of the canvas', () => {
+    const reference = { left: 0, right: 65, ascent: 68, descent: 49 };
+    const shapes = { tall: reference, short: { left: -3, right: 64, ascent: 68, descent: -3 }, wide: { left: 0, right: 200, ascent: 60, descent: 0 } };
+    for (const [name, glyph] of Object.entries(shapes)) {
+        const layout = layoutGlyph(glyph, reference, 400, BOX);
+        const scale = layout.fontPx / REF_FONT_PX;
+        const box = {
+            left: layout.x - glyph.left * scale, right: layout.x + glyph.right * scale,
+            top: layout.y - glyph.ascent * scale, bottom: layout.y + glyph.descent * scale
+        };
+        const longest = Math.max(box.right - box.left, box.bottom - box.top);
+        assert.ok(Math.abs(longest - 280) < 1e-9, `${name} fills ${longest} of 280 px`);
+        assert.ok(Math.abs((box.left + box.right) / 2 - 200) < 1e-9, `${name} is centred across`);
+        assert.ok(Math.abs((box.top + box.bottom) / 2 - 200) < 1e-9, `${name} is centred down`);
+    }
 });
 
-test('layoutGlyph shrinks a glyph that would be wider than allowed', () => {
-    const ref = { left: 0, right: 50, ascent: 60, descent: 0 };
-    const wide = { left: 0, right: 300, ascent: 60, descent: 0 };
-    const layout = layoutGlyph(wide, ref, 400, { headRatio: 0.3, bodyRatio: 0.45, maxWidthRatio: 0.8 });
+test('layoutGlyph puts the head line where the reference letter has its head', () => {
+    const reference = { left: 0, right: 65, ascent: 68, descent: 49 };
+    const withVowelAbove = { left: 0, right: 65, ascent: 109, descent: 49 };
+    const layout = layoutGlyph(withVowelAbove, reference, 1, BOX);
     const scale = layout.fontPx / REF_FONT_PX;
-    assert.ok(wide.right * scale <= 400 * 0.8 + 1e-9);
+    assert.ok(Math.abs(layout.headY - (layout.y - 68 * scale)) < 1e-9);
+    assert.ok(Math.abs(layout.baseY - (layout.y + 49 * scale)) < 1e-9);
+    assert.ok(layout.headY > layout.y - 109 * scale, 'the vowel sign is above the head line');
 });
 
 // --- Ink sampling -------------------------------------------------------------
@@ -162,4 +170,10 @@ test('sampleStrokes starts every stroke with its first point and ignores empty s
     const dot = [{ x: 5, y: 5 }];
     const samples = sampleStrokes([dot, [], straightStroke(6, 2)], 3);
     assert.deepEqual(samples.map(p => p.x), [5, 0, 3, 6]);
+});
+
+test('writing without the shape of the letter gets one star and says so', () => {
+    const result = scoreTrace({ coverage: 1, accuracy: 1, inkSamples: 200, isOtherShape: true });
+    assert.equal(result.stars, 1);
+    assert.match(feedbackFor({ ...result, isFromMemory: true, isUnlike: true }), /shape of the letter/);
 });

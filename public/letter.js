@@ -68,7 +68,7 @@ function renderLetter(letter) {
 
     const practiceLink = document.getElementById('practice-link');
     practiceLink.href = `practice.html?char=${encodeURIComponent(letter.letter)}`;
-    practiceLink.textContent = `Practice tracing ${letter.letter}`;
+    practiceLink.textContent = `Practice writing ${letter.letter}`;
 
     document.title = `${letter.letter} (${letter.wylie}) - Sambhota Tutor`;
 }
